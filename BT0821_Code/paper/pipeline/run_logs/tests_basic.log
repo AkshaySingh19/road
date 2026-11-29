@@ -1,0 +1,7 @@
+PASS: DQN gradients and loss decrease
+PASS: environment observation shape and min-green
+PASS: Webster plan and Max Pressure actions
+PASS: network generation and Poisson routes
+PASS: short SUMO rollout and metrics
+
+ALL 5 CHECKS PASSED

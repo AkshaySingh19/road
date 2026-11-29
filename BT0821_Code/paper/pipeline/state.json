@@ -1,0 +1,45 @@
+{
+  "run_id": "ars-bt0821-20261130",
+  "topic": "Neighbour-aware multi-agent Double DQN with a composite reward for coordinated traffic signal control",
+  "current_stage": "2.5",
+  "pipeline_state": "in_progress",
+  "consecutive_continue_count": 0,
+  "stages": {
+    "1_research": "completed",
+    "2_write": "completed",
+    "2_5_integrity": "in_progress",
+    "3_review": "completed_major_revision",
+    "4_revise": "partial",
+    "3_prime_rereview": "pending",
+    "4_prime_rerevise": "pending",
+    "4_5_final_integrity": "pending",
+    "5_finalize": "pending",
+    "6_process_summary": "pending"
+  },
+  "revision_loops": 0,
+  "integrity_verification": {
+    "pre_review": "round 3 PASS WITH NOTES (binary PASS; 0 serious/medium); checkpoint BLOCKED on U-1 (Mode 1 INSUFFICIENT EVIDENCE)"
+    "final": "pending"
+  },
+  "materials": {
+    "research_report": "paper/deep_research_report.md",
+    "draft": "paper/draft_filled.md",
+    "pdf": "paper/draft.pdf",
+    "review_reports_dir": "paper/review/",
+    "editorial_package": "paper/review/phase2_editorial_package.md",
+    "author_letter": "paper/review/author_letter.md",
+    "revision_response": "paper/review/revision_response.md"
+  },
+  "experiment_intake": "experiments_declared",
+  "experiment_artifacts": ["results/", "results_pair/"],
+  "checkpoints": [
+    {
+      "stage": "2.5",
+      "type": "MANDATORY",
+      "status": "open",
+      "reason": "Round 3 binary PASS; U-1 evidence supplied (fresh main rerun, targeted component tests, byte-identical eval/means/Welch tables); awaiting explicit user acknowledgement to close checkpoint",
+      "report": "paper/pipeline/integrity_stage2_5_round3.md",
+      "u1_evidence": "paper/pipeline/run_logs/manifest.md"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+PASS: composite reward + neighbour blending
+PASS: Double-DQN target update
+PASS: Welch pipeline recomputation
+
+ALL THREE TARGETED COMPONENT CHECKS PASSED
+EXIT_CODE=0

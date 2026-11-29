@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": [
+    "./academic-research-skills/deep-research",
+    "./academic-research-skills/academic-paper",
+    "./academic-research-skills/academic-paper-reviewer",
+    "./academic-research-skills/academic-pipeline",
+    "./academic-research-skills/sr-screener"
+  ]
+}

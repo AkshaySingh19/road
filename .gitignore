@@ -1,0 +1,26 @@
+# Downloaded third-party skill repository (separate Git history)
+academic-research-skills/
+
+# Mirrored copy of the project (canonical source is BT0821_Code/)
+Project 1/
+
+# Python / caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Simulation scratch / temporary files
+**/tmp/
+*.rou.xml
+*.tripinfo.xml
+run.log
+
+# Generated preview images (derived from the PDFs)
+report_page.png
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini

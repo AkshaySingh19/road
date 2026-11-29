@@ -1,0 +1,792 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Neighbour-Aware Multi-Agent Double DQN with a Composite Reward for Coordinated Traffic Signal Control},
+  pdfauthor={Avi, Harshita Singh},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Neighbour-Aware Multi-Agent Double DQN with a Composite Reward
+for Coordinated Traffic Signal Control}
+\author{Avi, Harshita Singh}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\section{Abstract}\label{abstract}
+
+Traffic signal control in urban networks is inherently cooperative: the
+green phase chosen at one intersection changes the arrival pattern,
+queue length and spillback risk at its neighbours. Treating each
+junction as an independent reinforcement-learning agent with a purely
+local, queue-based reward therefore ignores the interaction that causes
+congestion to propagate. We formulate the network of signals as a
+decentralised partially observable multi-agent decision problem and
+propose a \emph{neighbour-aware} multi-agent Double Deep Q-Network
+(Double DQN) in which every agent observes a compact summary of its
+adjacent signals, receives a \textbf{composite reward} combining queue
+length, stops, lane-level fairness and downstream spillback, and blends
+this reward with the mean reward of its neighbours. All junctions share
+one Double DQN, which keeps the method scalable while allowing
+coordinated behaviour to emerge through the neighbour messages and the
+blended reward. We evaluate the controller in SUMO on a 2x2 signalised
+grid under low, medium, high and surge demand, against Webster
+fixed-time, actuated control, Max Pressure and an independent DQN,
+together with five ablations. Under medium demand the proposed
+controller attains 46.78 s average waiting time (28.8\% below actuated
+control and 16.2\% below an independent DQN), and under surge demand
+61.57 s (34.8\% below actuated control and 18.0\% below a nominal-demand
+Webster plan; the latter difference is not statistically significant,
+\(p=0.29\)). The advantage is not uniform: at low demand Max Pressure is
+better, and at high demand several controllers are statistically
+indistinguishable. In a two-signal demonstration the blended variant
+lowers green-wave offset error by 12.0\% relative to \(\lambda=0\) and
+eliminates spillback, although its mean waiting time is slightly higher.
+Under medium demand the largest point-estimate ablation changes are for
+neighbour observations, fairness and spillback, but only the spillback
+comparison reaches conventional significance (\(p=0.017\); neighbours
+\(p=0.059\), fairness \(p=0.244\)). The complete implementation and
+experiment pipeline are included with the project deliverables.
+
+\textbf{Keywords:} traffic signal control, multi-agent reinforcement
+learning, Double DQN, reward shaping, coordination, SUMO.
+
+\section{1. Introduction}\label{introduction}
+
+Urban road congestion wastes time, fuel and increases emissions. Traffic
+signals are the cheapest lever available to traffic managers, yet most
+deployed controllers follow fixed plans or simple vehicle-actuated rules
+that cannot adapt to day-to-day demand fluctuations or to the coupling
+between adjacent intersections. A green phase that drains one approach
+can send a platoon into a downstream queue that has no storage space,
+creating \emph{spillback} that blocks the upstream junction in turn. Any
+controller that optimises a single junction in isolation is therefore
+liable to move congestion rather than remove it.
+
+Reinforcement learning (RL) has been applied successfully to single
+intersections (\citeproc{ref-mnih2015}{{Mnih et al.} 2015};
+\citeproc{ref-eltantawy2013}{El-Tantawy et al. 2013}), and multi-agent
+RL has recently been used for networks of signals
+(\citeproc{ref-chu2020multi}{Chu et al. 2020};
+\citeproc{ref-chen2020thousand}{Chen et al. 2020}). A recurring design
+choice is the reward: most RL traffic controllers minimise a local queue
+or delay measure. This is attractive because it is cheap to compute from
+loop-detector data, but it provides no explicit incentive for
+\emph{fairness} between approaches or for keeping downstream lanes
+clear. Similarly, a controller that only sees its own queues cannot
+anticipate an arriving platoon or align its green phase with the green
+of the next signal.
+
+This paper makes the following contributions:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A \textbf{decentralised multi-agent formulation} in which each
+  junction is an agent that chooses its next green phase every five
+  seconds, observes a fixed-size neighbourhood of four adjacent signals,
+  and acts independently at execution time.
+\item
+  A \textbf{composite reward} that combines queue, stops, lane-level
+  fairness and normalised downstream spillback, and a neighbour-reward
+  blending term with weight \(\lambda\) that turns local optimisation
+  into a coordinated objective.
+\item
+  A \textbf{shared-parameter Double DQN} learner (two 128-unit hidden
+  layers, Huber loss, hard target updates) trained once for all
+  intersections, so the parameter count does not grow with the number of
+  junctions or with the joint action space.
+\item
+  A \textbf{systematic scaled experimental study} in SUMO including four
+  demand scenarios, four baselines, five ablations, a two-signal
+  coordination demo, statistical significance tests and an explicit list
+  of protocol deviations.
+\end{enumerate}
+
+The remainder of the paper is organised as follows. Section 2 reviews
+prior work. Section 3 states the problem formulation, Section 4 presents
+the proposed method. Section 5 describes the experimental setup, Section
+6 reports results, Section 7 discusses limitations, and Section 8
+concludes.
+
+\section{2. Related Work}\label{related-work}
+
+\subsection{2.1 Classical and model-based signal
+control}\label{classical-and-model-based-signal-control}
+
+Webster's formula (\citeproc{ref-webster1958}{Webster 1958}) remains the
+canonical fixed-time benchmark: the cycle length \(C_0=(1.5L+5)/(1-Y)\)
+is computed from the lost time \(L\) and the sum of critical flow ratios
+\(Y\), and green time is split in proportion to those ratios. It is
+simple and robust but assumes stationary demand; a fixed plan cannot
+respond to the surge scenario studied here. Vehicle-actuated controllers
+improve on this by extending or terminating green based on detector
+occupancy, but they still optimise one junction at a time. Max Pressure
+control (\citeproc{ref-varaiya2013}{Varaiya 2013}) is the notable
+exception: it selects the phase with the largest difference between
+upstream and downstream queue occupancy and thereby explicitly accounts
+for downstream storage. Its reliance on accurate queue measurements on
+every lane makes it a strong rule-based comparator and an inspiration
+for the spillback term of our reward.
+
+\subsection{2.2 Reinforcement learning for signal
+control}\label{reinforcement-learning-for-signal-control}
+
+Early RL work on traffic signals used tabular and
+linear-function-approximation Q-learning, including multi-agent control
+(\citeproc{ref-wiering2000}{Wiering 2000};
+\citeproc{ref-eltantawy2013}{El-Tantawy et al. 2013}). Deep Q-learning
+for signal control followed later, when architectures such as the DQN
+(\citeproc{ref-mnih2015}{{Mnih et al.} 2015}) were adapted to lane-level
+occupancy and queue representations. We do not claim priority for that
+adaptation. Double DQN (\citeproc{ref-vanhasselt2016}{Van Hasselt et al.
+2016}) reduces the overestimation bias of standard DQN by decoupling
+action selection from value evaluation; we adopt it because
+signal-control rewards are noisy and biased value estimates are known to
+produce unstable phase switching.
+
+\subsection{2.3 Multi-agent
+coordination}\label{multi-agent-coordination}
+
+Independent Q-learning (IQL) (\citeproc{ref-tan1993}{Tan 1993}) lets
+each agent learn its own value function while treating other agents as
+part of the environment. It is a natural baseline but suffers from
+non-stationarity. Parameter-sharing algorithms such as MA2C and IA2C
+(\citeproc{ref-chu2020multi}{Chu et al. 2020}) address scalability and
+were studied in the publicly available \texttt{deeprl\_signal\_control}
+repository (\citeproc{ref-deeprlrepo}{{Chu et al.} 2019}). MA2C
+additionally uses a fingerprint of neighbouring agents' policies in the
+state and a spatially discounted neighbour/global reward (Chu et al.,
+Eq. 9); on the authors' Monaco and 5x5-grid benchmarks it outperformed
+greedy control. MPLight (\citeproc{ref-chen2020thousand}{Chen et al.
+2020}) incorporates max-pressure into a parameter-shared deep RL agent
+and demonstrated city-scale deployment. More recent work enriches the
+state with pressure and demand features
+(\citeproc{ref-zhang2022expression}{Zhang et al. 2022}) or adds
+cooperative objectives (\citeproc{ref-kolat2023cooperative}{Kolat et al.
+2023}).
+
+\textbf{Research gap.} The above methods either (i) use a local
+queue/delay reward with limited or no explicit fairness and spillback
+terms, or (ii) require sophisticated architectures and fingerprints that
+are hard to reproduce with a lightweight detector configuration. We ask
+whether a \emph{simple} shared Double DQN with a carefully designed
+composite reward and a small neighbour message can achieve coordinated
+behaviour. We test this question with ablation experiments that remove
+each component separately.
+
+\section{3. Problem Formulation}\label{problem-formulation}
+
+\subsection{3.1 Multi-agent decision
+model}\label{multi-agent-decision-model}
+
+We model \(N\) signalised intersections as a decentralised partially
+observable Markov decision process. At each decision step \(t\) every
+agent \(i \in \{1,\ldots,N\}\) receives an observation \(o_i^t\),
+selects an action \(a_i^t\), and after the environment advances receives
+a reward \(r_i^t\). Agents act simultaneously and independently:
+execution requires no communication beyond the neighbour observations,
+which are assumed available through a local detector or a short-range
+message. The joint objective is to minimise network-wide traveller
+delay,
+
+\[ J = \mathbb{E}\Big[\sum_{t} \sum_{i=1}^{N} \gamma^{t}\, r_i^t \Big], \]
+
+where the per-agent reward \(r_i^t\) is negative and is designed as a
+surrogate for that delay.
+
+\subsection{3.2 Observation}\label{observation}
+
+The observation of agent \(i\) is
+
+\[
+o_i = \big[\, \mathbf{1}[\text{phase}],\; g_i/g_{\max},\; x_i,\; d_i,\; u_i,\; m_{i1},\ldots,m_{iK} \,\big],
+\]
+
+where \(\mathbf{1}[\text{phase}]\) is a two-element one-hot vector
+(north--south or east--west green), \(g_i/g_{\max}\) is the elapsed
+green normalised by the maximum green, \(x_i \in [0,1]^{L_i}\) and
+\(d_i \in [0,1]^{L_i}\) are the halting ratios and densities of the
+\(L_i\) incoming lanes, and \(u_i \in [0,1]^{M_i}\) is the occupancy of
+the \(M_i\) outgoing lanes. The last part consists of \(K=4\) fixed
+neighbour slots
+
+\[ m_{ij} = [\,\text{present},\; \mathbf{1}[\text{phase}_j],\; g_j/g_{\max},\; \bar{x}_j \,], \]
+
+i.e.~a presence flag, the neighbour's phase one-hot, its normalised
+elapsed green and its mean halting ratio. Missing neighbours are
+zero-filled and masked by the presence flag, so the same network handles
+boundary and interior junctions. In the grid experiments each junction
+has eight incoming and eight outgoing lanes, giving an observation
+dimension of \(2+1+16+8+4\times5 = 47\).
+
+\subsection{3.3 Action and signal
+timing}\label{action-and-signal-timing}
+
+The action \(a_i \in \{0,1\}\) selects the \emph{next} green: \(0\) =
+north--south, \(1\) = east--west. A decision is taken every
+\(\Delta t = 5\) s. Before switching, a 3 s yellow interval is inserted.
+A green phase must last at least 10 s and is forced to end after 60 s.
+These constraints are enforced in the environment, so the learner cannot
+learn unsafe phase durations.
+
+\subsection{3.4 Composite reward}\label{composite-reward}
+
+Let \(x_{i\ell}\) be the halting ratio of incoming lane \(\ell\) of
+junction \(i\), \(S_i\) the number of moving-to-halted transitions
+during the last decision interval normalised by total lane capacity, and
+\(u_{ij}\) the occupancy of outgoing lane \(j\). We define
+
+\[
+Q_i = \frac{1}{L_i}\sum_{\ell} x_{i\ell}, \qquad
+F_i = \operatorname{std}_{\ell}(x_{i\ell}), \qquad
+B_i = \frac{1}{M_i}\sum_{j}\frac{\max(0, u_{ij}-\theta)}{(1-\theta)},
+\]
+
+with spillback threshold \(\theta = 0.6\). The local reward is the
+weighted negative penalty
+
+\[
+r_i = -\big( w_Q Q_i + w_S S_i + w_F F_i + w_B B_i \big),
+\]
+
+with \((w_Q,w_S,w_F,w_B)=(1.0,\,0.5,\,0.25,\,0.5)\). The fairness term
+\(F_i\) penalises an unbalanced distribution of queues across approaches
+(a junction that starves one lane while draining another is discouraged)
+and the spillback term \(B_i\) penalises sending vehicles into
+already-occupied downstream lanes. Finally, each agent's training reward
+is blended with the mean local reward of its adjacent signals,
+
+\[
+\tilde r_i = (1-\lambda)\, r_i + \lambda\,\frac{1}{|\mathcal{N}_i|}\sum_{j\in\mathcal{N}_i} r_j,
+\]
+
+with \(\lambda = 0.3\). Setting \(\lambda=0\) recovers the purely local
+objective (ablation A4).
+
+\section{4. Methodology}\label{methodology}
+
+\subsection{4.1 Shared Double DQN}\label{shared-double-dqn}
+
+All agents share a single action-value network \(Q(s,a;\theta)\)
+implemented as two fully connected layers of 128 ReLU units followed by
+a two-unit linear output. Double DQN computes the target with the online
+network for action selection and the target network for evaluation,
+
+\[
+y = r + \gamma\, (1-d)\, Q\big(s', \arg\max_a Q(s',a;\theta); \theta^-\big),
+\]
+
+where \(\theta^-\) is a copy of \(\theta\) refreshed every 500 learning
+steps. Transitions \((s,a,r,s',d)\) are stored in a replay buffer of
+50,000 samples and sampled in mini-batches of 128. The loss is the Huber
+loss with \(\delta=1\), optimised with Adam at learning rate
+\(5\times10^{-4}\); the discount factor is \(\gamma=0.95\). Exploration
+uses linear \(\epsilon\)-greedy decay from 1.0 to 0.05 over the first
+60\% of training. Learning starts after 1,000 transitions in the full
+protocol (500 in the scaled run) and uses two gradient steps per
+environment step in the scaled run.
+
+Because the parameters are shared, the number of learnable weights is
+independent of the number of intersections. At execution time each agent
+computes \(a_i=\arg\max_a Q(o_i,a;\theta)\) from its own observation;
+the neighbour slots are part of \(o_i\), so coordination is implicit in
+the state and the blended reward, and no central controller is needed.
+
+\subsection{4.2 Training procedure}\label{training-procedure}
+
+Algorithm 1 summarises one training episode:
+
+\begin{verbatim}
+input: episode index e, demand schedule, replay buffer B, networks Q and Q^-
+(level, ratio, surge) <- schedule(e)
+o <- env.reset(seed, level, ratio, surge)
+epsilon <- linear_decay(e)
+while not done:
+  for each agent i: a_i <- epsilon_greedy(Q(o_i), epsilon)
+  o', r, done <- env.step(a_1, ..., a_N)
+  for each agent i: B.add(o_i, a_i, r_i, o'_i, done)
+  if |B| >= learn_start:
+    repeat K_grad times: sample mini-batch and take a Double-DQN Huber gradient step
+    every T steps: Q^- <- Q
+  o <- o'
+record SUMO tripinfo metrics
+\end{verbatim}
+
+For each episode, a demand level, a directional ratio and a surge flag
+are sampled from a fixed schedule that cycles through the scenarios of
+Section 5. The environment is reset, the epsilon schedule is updated,
+and for every decision step the agents select actions, the environment
+advances five simulated seconds, and the transitions are stored. Once
+the replay buffer contains enough samples, mini-batch gradient steps are
+performed and the target network is refreshed periodically. At the end
+of the episode, SUMO trip information is used to compute waiting time,
+travel time, queue, throughput, stops, emissions and coordination error.
+Evaluation episodes use the learned weights with \(\epsilon=0\) on
+unseen random seeds.
+
+\section{5. Experimental Setup}\label{experimental-setup}
+
+\subsection{5.1 Networks and demand}\label{networks-and-demand}
+
+Experiments use SUMO (\citeproc{ref-lopez2018microscopic}{Alvarez Lopez
+et al. 2018}) with the TraCI/libsumo interface. Networks are generated
+with \texttt{netgenerate}: a 2x2 grid for the main results, a 3x3 grid
+and a 1x5 corridor for scale checks, and a two-signal pair for the
+coordination demo. Links are 300 m long with two lanes per approach and
+a speed limit of 13.89 m/s. Demand is Poissonian at every entry edge.
+The original 300/500/700 veh/h per entry were increased to \textbf{low =
+600}, \textbf{medium = 900} and \textbf{high = 1200} veh/h per entry,
+because the original values left the 300 m two-lane grid lightly loaded
+(queues below one vehicle per lane). Three directional ratios (1:1, 2:1,
+3:1) are used during training, and the surge scenario ramps demand from
+900 to 1350 veh/h between 35\% and 60\% of the episode with a 3:1
+directional ratio.
+
+\subsection{5.2 Baselines and ablations}\label{baselines-and-ablations}
+
+We compare against four baselines:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Webster fixed-time} --- cycle and splits computed from the
+  nominal demand of the scenario; a fixed plan cannot anticipate the
+  surge.
+\item
+  \textbf{SUMO actuated} --- built-in actuated control with the same 10
+  s minimum and 60 s maximum green.
+\item
+  \textbf{Max Pressure} --- phase chosen by the difference between
+  incoming and outgoing lane occupancies
+  (\citeproc{ref-varaiya2013}{Varaiya 2013}).
+\item
+  \textbf{Independent DQN (IDQN)} --- one network per junction, trained
+  on local observations only (no neighbour slots, no downstream
+  occupancy) with a queue-only reward \(-\bar{x}_i\).
+\end{itemize}
+
+Five ablations isolate the proposed components: \textbf{A1} removes
+neighbour observations; \textbf{A2} removes the spillback term;
+\textbf{A3} removes the fairness term; \textbf{A4} sets \(\lambda=0\);
+\textbf{A5} trains on a single demand level.
+
+\subsection{5.3 Metrics and statistical
+testing}\label{metrics-and-statistical-testing}
+
+After a 90 s warm-up (300 s in the full protocol), we record per-vehicle
+waiting time and travel time, average queue, throughput, stops per
+vehicle, corridor travel time and CO2 emissions from SUMO's tripinfo and
+HBEFA emissions output. Two network-level diagnostics are computed: the
+fraction of time an outgoing lane occupancy exceeds 0.9 (\emph{spillback
+fraction}) and the mean absolute difference between a signal's green
+start and the downstream signal's green start shifted by the link travel
+time (\emph{offset error}, zero for a perfect green wave). Comparisons
+use Welch's unequal-variance t-test on episode-level samples; we note in
+Section 7 that this slightly overstates independence.
+
+\subsection{5.4 Protocols}\label{protocols}
+
+The full protocol specified for this project uses a 3x3 grid, 3600 s
+episodes with 300 s warm-up, 300 training episodes, five training seeds
+and ten evaluation seeds. For the results reported here we use a
+\textbf{scaled protocol} imposed by the available single-CPU budget: 2x2
+grid, 900 s episodes with 90 s warm-up, 40 training episodes, two
+training seeds for the proposed controller and IDQN, one seed per
+ablation, and three unseen evaluation seeds per scenario. The experiment
+runner is resumable and stops at a per-call wall-clock budget; the same
+command is re-run until all models are complete. The two-signal demo
+uses a shorter schedule: six 600 s training episodes with 60 s warm-up,
+training seed 0 and evaluation seed 201, and an abbreviated learner
+(learning starts after 100 transitions, target update every 50 steps).
+Its exact per-seed records are released as
+\texttt{results\_pair/coordination.csv} and
+\texttt{results\_pair/timeline\_*.csv}.
+
+\section{6. Results}\label{results}
+
+\subsection{6.1 Main comparison}\label{main-comparison}
+
+Table 1 reports the mean waiting time per vehicle for all controllers on
+each demand scenario. The proposed controller is the best of the tested
+controllers under medium (46.78 s) and surge (61.57 s) demand. Under
+medium demand it improves on actuated control by 28.8\% (\(p=0.0079\))
+and on IDQN by 16.2\% (\(p=0.025\)), but the differences from Webster
+(1.5\%, \(p=0.88\)) and Max Pressure (2.5\%, \(p=0.69\)) are not
+statistically significant. Under surge demand it improves on actuated
+control by 34.8\% (\(p=0.024\)) but not significantly on Webster
+(18.0\%, \(p=0.29\)). At low demand Max Pressure is best (28.62 s versus
+31.83 s for the proposed method), and at high demand Webster (78.76 s),
+A4 (70.91 s) and IDQN (76.88 s) are at least as good as the proposed
+controller (79.16 s). The evidence therefore does not support a claim of
+uniform superiority; the benefit is concentrated in moderate and surge
+conditions.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Model & Low & Medium & High & Surge \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+proposed & 31.83 & 46.78 & 79.16 & 61.57 \\
+webster & 31.30 & 47.50 & 78.76 & 75.09 \\
+actuated & 37.08 & 65.72 & 105.44 & 94.39 \\
+max\_pressure & 28.62 & 47.99 & 77.03 & 71.13 \\
+idqn & 35.76 & 55.81 & 76.88 & 67.62 \\
+\end{longtable}
+}
+
+\emph{Table 1: Average waiting time (s/vehicle) by scenario.}
+
+The significant reductions are against the actuated controller at
+medium, high and surge demand and against IDQN at medium demand;
+differences against Webster and Max Pressure are generally small and
+non-significant given three evaluation seeds.
+
+Table 2 extends the comparison to the remaining metrics under medium
+demand. Relative to Webster, the proposed controller has a shorter
+travel time (151.45 s versus 158.57 s), higher throughput (986.67 versus
+934.00 vehicles) and a lower spillback fraction (0.27 versus 0.32), but
+Webster produces slightly lower CO2 and a marginally smaller offset
+error. The table is not a per-metric best-baseline comparison: Max
+Pressure has a shorter travel time (155.25 s) and higher throughput (959
+vehicles) than Webster, and IDQN has lower spillback (0.25). Gains in
+throughput and travel time are therefore clearer than gains in delay,
+but the secondary metrics are not tested for significance.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1250}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Travel time (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Queue (veh/lane)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Throughput
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Stops/veh
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+CO2 (kg)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Spillback
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Offset error (s)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Proposed & 151.45 & 5.36 & 986.67 & 4.09 & 304.93 & 0.27 & 9.01 \\
+Webster fixed-time & 158.57 & 5.34 & 934.00 & 5.01 & 297.10 & 0.32 &
+8.89 \\
+\end{longtable}
+}
+
+\emph{Table 2: Secondary metrics under medium demand.}
+
+\subsection{6.2 Ablation study}\label{ablation-study}
+
+Figure 1 (results/figures/ablations.png) and Table 3 quantify the
+contribution of each component. Under medium demand, removing neighbour
+observations (A1) increases waiting time by 33.1\% relative to the
+proposed controller, removing fairness (A3) by 21.7\%, and removing
+spillback (A2) by 11.5\%. These are the largest point-estimate changes,
+but only the spillback comparison reaches conventional significance
+(\(p=0.017\)); the neighbour and fairness comparisons do not
+(\(p=0.059\) and \(p=0.244\)). Setting \(\lambda=0\) (A4) \emph{reduces}
+waiting time by 1.0\% under medium demand (46.30 s versus 46.78 s) and
+is slightly better when all scenarios are pooled, so the value of reward
+blending is scenario-dependent and is not supported as a source of lower
+waiting time in this run. Training on a single demand level (A5) is also
+marginally better pooled (53.69 s versus 54.83 s) but worse under medium
+demand (50.01 s versus 46.78 s). The pooled ordering should therefore
+not be read as evidence that any component is harmful; it reflects the
+high-demand regime where A4 and A5 are strongest.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Variant & Waiting time (s) & Change vs.~proposed \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Proposed & 54.83 & 0.0\% \\
+A1 no neighbours & 67.55 & 23.2\% \\
+A2 no spillback & 59.10 & 7.8\% \\
+A3 no fairness & 59.20 & 8.0\% \\
+A4 \(\lambda=0\) & 53.55 & -2.3\% \\
+A5 single demand & 53.69 & -2.1\% \\
+\end{longtable}
+}
+
+\emph{Table 3: Ablation results (all scenarios pooled).}
+
+\subsection{6.3 Coordination demo}\label{coordination-demo}
+
+On the two-signal pair we compare the proposed controller
+(\(\lambda=0.3\)) with the unlinked variant A4 (\(\lambda=0\)). The
+linked controller lowers the green-wave offset error from 9.80 s to 8.62
+s (12.0\%), raises throughput from 503 to 516 vehicles, and eliminates
+the measured spillback fraction (0.00 versus 0.15). Its mean waiting
+time is slightly higher (34.82 s versus 32.92 s), so the benefit appears
+in progression and spillback rather than in per-vehicle delay in this
+small demo. The phase timelines in results\_pair/phase\_timeline.png
+show that both controllers converge to alternating greens; the linked
+variant aligns successive green starts more consistently with the 300 m
+/ 13.89 m/s link travel time. These values come from the released
+artifact and are reproducible: re-running the demo with the same seeds
+and weights regenerates an identical \texttt{coordination.csv}.
+
+\section{7. Discussion and
+Limitations}\label{discussion-and-limitations}
+
+The results are consistent with the three proposed mechanisms, but only
+under specific demand regimes and with unequal evidential strength. The
+neighbour slots inform an agent about the phase and queue of the
+downstream signal, and removing them produces the largest point-estimate
+ablation penalty under medium demand, although that comparison is not
+statistically significant at the 0.05 level (\(p=0.059\)). The spillback
+penalty makes the agent prefer phases whose outgoing lanes have storage
+space; it is the only ablation component whose removal reaches
+significance under medium demand (\(p=0.017\)), and in the two-signal
+demo the linked controller records zero measured spillback. Reward
+blending aligns green starts (12.0\% lower offset error) but does not
+reduce mean waiting time in that demo, and the \(\lambda=0\) ablation is
+marginally better when all four scenarios are pooled. The mechanism
+claims should therefore be read as scenario-dependent: the composite
+design helps most at moderate and surge demand, not uniformly at low or
+high demand.
+
+Several limitations must be stated. The proposed controller was not
+uniformly best: Max Pressure led at low demand and Webster, A4 and IDQN
+were as good as or better than the proposed method at high demand. With
+three evaluation seeds most differences from Webster and Max Pressure
+are not statistically significant. The main results are from a 2x2 grid
+and a scaled training budget; the 3x3 and 1x5 networks were generated
+and smoke-tested but not used for the headline numbers. Demand was
+recalibrated because the report's original values left the network
+lightly loaded. Webster plans use the nominal demand and therefore have
+an intentional disadvantage under the surge scenario. The implementation
+uses NumPy rather than PyTorch, although the algorithm is identical. The
+Welch tests use the three evaluation-seed runs per scenario and
+controller as the sample units; training seeds do not enter the test.
+With \(n=3\) per group, this small sample overstates the independence of
+the observations and leaves the comparisons underpowered. Finally, the
+neighbour message is assumed to be noiseless and always available; a
+real deployment would need to consider communication failure and
+detector noise.
+
+\section{8. Conclusion and Future
+Work}\label{conclusion-and-future-work}
+
+We presented a neighbour-aware multi-agent Double DQN for coordinated
+traffic signal control. Each junction is an autonomous agent with a
+compact four-neighbour observation, a composite reward that includes
+queue, stops, fairness and spillback, and a shared learner that keeps
+the number of learnable parameters independent of network size (per-step
+inference and rollout computation still scale with the number of
+junctions). Experiments in SUMO show reductions in waiting time relative
+to actuated control and independent DQN under medium and surge demand, a
+12\% lower green-wave offset error in a two-signal demo, and
+medium-demand point-estimate ablation changes for neighbour
+observations, fairness and spillback, of which only the spillback
+comparison is statistically significant. The controller does not
+outperform all baselines at every demand level, and the benefits of
+reward blending are scenario-dependent.
+
+Future work will run the full protocol (3x3 grid, 3600 s episodes, 300
+episodes, five training seeds and ten evaluation seeds), study
+robustness to communication delays and detector failures, and
+investigate whether the neighbour message can be learned rather than
+hard-coded.
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-lopez2018microscopic}
+Alvarez Lopez, Pablo, Michael Behrisch, Laura Bieker-Walz, et al. 2018.
+{``Microscopic Traffic Simulation Using SUMO.''} \emph{Proceedings of
+the 21st International Conference on Intelligent Transportation Systems
+(ITSC)}, 2575--82.
+
+\bibitem[\citeproctext]{ref-chen2020thousand}
+Chen, Chacha, Hua Wei, Nan Xu, et al. 2020. {``Toward a Thousand Lights:
+Decentralized Deep Reinforcement Learning for Large-Scale Traffic Signal
+Control.''} \emph{Proceedings of the Thirty-Fourth AAAI Conference on
+Artificial Intelligence (AAAI-20)}.
+
+\bibitem[\citeproctext]{ref-deeprlrepo}
+{Chu, Tianshu et al.} 2019. \emph{{deeprl\_signal\_control}: Multi-Agent
+Deep Reinforcement Learning for Large-Scale Traffic Signal Control
+(Source Code)}.
+\href{https://github.com/cts198859/deeprl_signal_control}{Https://github.com/cts198859/deeprl\_signal\_control}.
+
+\bibitem[\citeproctext]{ref-chu2020multi}
+Chu, Tianshu, Jie Wang, Lara Codecà, and Zhaojian Li. 2020.
+{``Multi-Agent Deep Reinforcement Learning for Large-Scale Traffic
+Signal Control.''} \emph{IEEE Transactions on Intelligent Transportation
+Systems} 21 (3): 1086--95.
+
+\bibitem[\citeproctext]{ref-eltantawy2013}
+El-Tantawy, Samah, Babak Abdulhai, and Hossam Abdelgawad. 2013.
+{``Multiagent Reinforcement Learning for Integrated Network of Adaptive
+Traffic Signal Controllers ({MARLIN-ATSC}): Methodology and Large-Scale
+Application on Downtown Toronto.''} \emph{IEEE Transactions on
+Intelligent Transportation Systems} 14 (3): 1140--50.
+
+\bibitem[\citeproctext]{ref-kolat2023cooperative}
+Kolat, Máté, Bálint Kővári, Tamás Bécsi, and Szilárd Aradi. 2023.
+{``Multi-Agent Reinforcement Learning for Traffic Signal Control: A
+Cooperative Approach.''} \emph{Sustainability} 15 (4): 3479.
+
+\bibitem[\citeproctext]{ref-mnih2015}
+{Mnih, Volodymyr, Koray Kavukcuoglu, David Silver, et al.} 2015.
+{``Human-Level Control Through Deep Reinforcement Learning.''}
+\emph{Nature} 518 (7540): 529--33.
+
+\bibitem[\citeproctext]{ref-tan1993}
+Tan, Ming. 1993. {``Multi-Agent Reinforcement Learning: Independent Vs.
+Cooperative Agents.''} \emph{Proceedings of the Tenth International
+Conference on Machine Learning}, 330--37.
+
+\bibitem[\citeproctext]{ref-vanhasselt2016}
+Van Hasselt, Hado, Arthur Guez, and David Silver. 2016. {``Deep
+Reinforcement Learning with Double {Q}-Learning.''} \emph{Proceedings of
+the Thirtieth AAAI Conference on Artificial Intelligence}, 2094--100.
+
+\bibitem[\citeproctext]{ref-varaiya2013}
+Varaiya, Pravin. 2013. {``Max Pressure Control of a Network of
+Signalized Intersections.''} \emph{Transportation Research Part C:
+Emerging Technologies} 36: 177--95.
+
+\bibitem[\citeproctext]{ref-webster1958}
+Webster, F. V. 1958. \emph{Traffic Signal Settings}. Technical Paper No.
+39. Road Research Laboratory, Department of Scientific; Industrial
+Research.
+
+\bibitem[\citeproctext]{ref-wiering2000}
+Wiering, Marco. 2000. {``Multi-Agent Reinforcement Learning for Traffic
+Light Control.''} \emph{Proceedings of the 17th International Conference
+on Machine Learning (ICML)}, 1151--58.
+
+\bibitem[\citeproctext]{ref-zhang2022expression}
+Zhang, Liang, Qiang Wu, Jun Shen, Linyuan Lü, Bo Du, and Jianqing Wu.
+2022. {``Expression Might Be Enough: Representing Pressure and Demand
+for Reinforcement Learning Based Traffic Signal Control.''}
+\emph{Proceedings of the 39th International Conference on Machine
+Learning, PMLR 162}, 26645--54.
+
+\end{CSLReferences}
+
+\end{document}
