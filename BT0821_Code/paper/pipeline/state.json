@@ -1,8 +1,8 @@
 {
   "run_id": "ars-bt0821-20261130",
   "topic": "Neighbour-aware multi-agent Double DQN with a composite reward for coordinated traffic signal control",
-  "current_stage": "5",
-  "pipeline_state": "in_progress",
+  "current_stage": "complete",
+  "pipeline_state": "completed",
   "consecutive_continue_count": 0,
   "stages": {
     "1_research": "completed",
@@ -14,12 +14,12 @@
     "4_prime_rerevise": "pending",
     "4_5_final_integrity": "PASS — GO (4/4 checks pass, 0 blocking modes, 0 issues; advisories only)",
     "5_finalize": "completed — MD, BIB, TEX, HTML, PDF, DOCX in paper/final/",
-    "6_process_summary": "pending"
+    "6_process_summary": "skipped — user chose option 1 (accept deliverables, skip Stage 6)"
   },
   "revision_loops": 1,
   "integrity_verification": {
-    "pre_review": "round 3 PASS WITH NOTES (binary PASS; 0 serious/medium); checkpoint BLOCKED on U-1 (Mode 1 INSUFFICIENT EVIDENCE)"
-    "final": "pending"
+    "pre_review": "round 3 PASS WITH NOTES (binary PASS; 0 serious/medium); checkpoint BLOCKED on U-1 (Mode 1 INSUFFICIENT EVIDENCE)",
+    "final": "PASS — GO (4/4 checks pass, 0 blocking modes, 0 issues; see 4_5_final_integrity)"
   },
   "materials": {
     "research_report": "paper/deep_research_report.md",
@@ -61,7 +61,7 @@
       "type": "MANDATORY",
       "status": "closed",
       "closed_by_user_words": "1 — Fix the 3 minor defects inline, then proceed to Stage 4.5 FINAL INTEGRITY",
-      "note": "Stage 4.5 returned GO with 4/4 checks PASS"
+      "note": "Stage 4.5 returned GO with 4/4 checks PASS",
       "reason": "Re-review decision MINOR REVISION; 3 minor defects and 2 at-risk R10 data gaps require an author decision before Stage 4.5",
       "report": "paper/revised/rereview_verification.md"
     },
@@ -77,8 +77,9 @@
     {
       "stage": "5",
       "type": "FULL",
-      "status": "open",
-      "reason": "Final paper package delivered; awaiting acceptance and Stage 6 decision",
+      "status": "closed",
+      "closed_by_user_words": "1",
+      "reason": "User accepted the final paper package and chose to skip Stage 6 (option 1); pipeline complete",
       "deliverables": ["paper/final/paper.md", "paper/final/paper.bib", "paper/final/paper.tex", "paper/final/paper.html", "paper/final/paper.pdf", "paper/final/paper.docx", "paper/final/FINAL_DELIVERABLES.md"]
     }
   ]
