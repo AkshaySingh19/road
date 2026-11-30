@@ -1,7 +1,7 @@
 {
   "run_id": "ars-bt0821-20261130",
   "topic": "Neighbour-aware multi-agent Double DQN with a composite reward for coordinated traffic signal control",
-  "current_stage": "4_5",
+  "current_stage": "5",
   "pipeline_state": "in_progress",
   "consecutive_continue_count": 0,
   "stages": {
@@ -12,8 +12,8 @@
     "4_revise": "completed — 16 addressed, 5 partially addressed, 0 declined; 6 unresolved data-dependent sub-requirements; U-1 resolved upstream",
     "3_prime_rereview": "completed — MINOR REVISION (16 Verified / 5 Partially Verified / 0 Not Verified; 3 minor new defects; 2 R10 data-dependent items at blocking risk)",
     "4_prime_rerevise": "pending",
-    "4_5_final_integrity": "in_progress",
-    "5_finalize": "pending",
+    "4_5_final_integrity": "PASS — GO (4/4 checks pass, 0 blocking modes, 0 issues; advisories only)",
+    "5_finalize": "completed — MD, BIB, TEX, HTML, PDF, DOCX in paper/final/",
     "6_process_summary": "pending"
   },
   "revision_loops": 1,
@@ -61,8 +61,25 @@
       "type": "MANDATORY",
       "status": "closed",
       "closed_by_user_words": "1 — Fix the 3 minor defects inline, then proceed to Stage 4.5 FINAL INTEGRITY",
+      "note": "Stage 4.5 returned GO with 4/4 checks PASS"
       "reason": "Re-review decision MINOR REVISION; 3 minor defects and 2 at-risk R10 data gaps require an author decision before Stage 4.5",
       "report": "paper/revised/rereview_verification.md"
+    },
+    {
+      "stage": "4_5",
+      "type": "MANDATORY",
+      "status": "open",
+      "reason": "Final integrity PASS with GO; Stage 5 entry checkpoint requires explicit confirmation and format decision before finalization",
+      "report": "paper/pipeline/integrity_final.md",
+      "closed_by_user_words": "do it",
+      "format_decision": "all outputs (MD, BIB, TEX, HTML, PDF, DOCX); current pandoc/BibTeX citation style; push after finalization"
+    },
+    {
+      "stage": "5",
+      "type": "FULL",
+      "status": "open",
+      "reason": "Final paper package delivered; awaiting acceptance and Stage 6 decision",
+      "deliverables": ["paper/final/paper.md", "paper/final/paper.bib", "paper/final/paper.tex", "paper/final/paper.html", "paper/final/paper.pdf", "paper/final/paper.docx", "paper/final/FINAL_DELIVERABLES.md"]
     }
   ]
 }

@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Avi, Harshita Singh" />
+  <title>Neighbour-Aware Multi-Agent Double DQN with a Composite Reward for Coordinated Traffic Signal Control</title>
+  <style>
+
+html {
+font-size: 11pt;
+color: #1a1a1a;
+background-color: #fdfdfd;
+}
+body {
+margin: 0 auto;
+max-width: 36em;
+padding-left: 50px;
+padding-right: 50px;
+padding-top: 50px;
+padding-bottom: 50px;
+hyphens: auto;
+overflow-wrap: break-word;
+text-rendering: optimizeLegibility;
+font-kerning: normal;
+}
+@media (max-width: 600px) {
+body {
+font-size: 0.9em;
+padding: 12px;
+}
+h1 {
+font-size: 1.8em;
+}
+}
+@media print {
+html {
+background-color: white;
+}
+body {
+background-color: transparent;
+color: black;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+}
+p {
+margin: 1em 0;
+}
+a {
+color: #1a1a1a;
+}
+a:visited {
+color: #1a1a1a;
+}
+img {
+max-width: 100%;
+}
+svg {
+height: auto;
+max-width: 100%;
+}
+h1, h2, h3, h4, h5, h6 {
+margin-top: 1.4em;
+}
+h5, h6 {
+font-size: 1em;
+font-style: italic;
+}
+h6 {
+font-weight: normal;
+}
+ol, ul {
+padding-left: 1.7em;
+margin-top: 1em;
+}
+li > ol, li > ul {
+margin-top: 0;
+}
+blockquote {
+margin: 1em 0 1em 1.7em;
+padding-left: 1em;
+border-left: 2px solid #e6e6e6;
+color: #606060;
+}
+code {
+white-space: pre-wrap;
+font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+font-size: 85%;
+margin: 0;
+hyphens: manual;
+}
+pre {
+margin: 1em 0;
+overflow: auto;
+}
+pre code {
+padding: 0;
+overflow: visible;
+overflow-wrap: normal;
+}
+.sourceCode {
+background-color: transparent;
+overflow: visible;
+}
+hr {
+border: none;
+border-top: 1px solid #1a1a1a;
+height: 1px;
+margin: 1em 0;
+}
+table {
+margin: 1em 0;
+border-collapse: collapse;
+width: 100%;
+overflow-x: auto;
+display: block;
+font-variant-numeric: lining-nums tabular-nums;
+}
+table caption {
+margin-bottom: 0.75em;
+}
+tbody {
+margin-top: 0.5em;
+border-top: 1px solid #1a1a1a;
+border-bottom: 1px solid #1a1a1a;
+}
+th {
+border-top: 1px solid #1a1a1a;
+padding: 0.25em 0.5em 0.25em 0.5em;
+}
+td {
+padding: 0.125em 0.5em 0.25em 0.5em;
+}
+header {
+margin-bottom: 4em;
+text-align: center;
+}
+#TOC li {
+list-style: none;
+}
+#TOC ul {
+padding-left: 1.3em;
+}
+#TOC > ul {
+padding-left: 0;
+}
+#TOC a:not(:hover) {
+text-decoration: none;
+}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+}
+.hanging-indent div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+} </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Neighbour-Aware Multi-Agent Double DQN with a
+Composite Reward for Coordinated Traffic Signal Control</h1>
+<p class="author">Avi, Harshita Singh</p>
+<p class="date">November 2026</p>
+</header>
+<!-- Revision note (Round 1 -> v2): this full re-emission uses the proposed references_v2.bib sidecar because R9 requires two additional citation keys; the original references.bib is unchanged. Citation markers remain in the manuscript's native pandoc @key form; no corpus slug/anchor bindings were supplied, so none were fabricated. -->
+<h1 id="abstract">Abstract</h1>
+<p>Traffic signal control in urban networks is inherently coupled: the
+green phase chosen at one intersection changes the arrival pattern,
+queue length and spillback risk at its neighbours. Treating each
+junction as an independent reinforcement-learning (RL) agent with a
+purely local, queue-based reward ignores the interaction that propagates
+congestion. We formulate the network of signals as a decentralised
+partially observable multi-agent decision problem and evaluate a
+<em>lightweight integration of established components</em>: a
+shared-parameter Double Deep Q-Network (Double DQN) in which each agent
+observes a compact summary of four adjacent signals, receives a
+composite local penalty combining queue, stops, lane-level fairness and
+downstream spillback, and is trained with that penalty blended with the
+mean local penalty of its neighbours. The contribution is the specific
+penalty composition and its systematic evaluation, <strong>not a new
+learning algorithm</strong>. We evaluate the controller in SUMO on a 2x2
+signalised grid under low, medium, high and surge demand against Webster
+fixed-time, actuated control, Max Pressure and an independent DQN
+(IDQN), together with five ablations. Under medium demand the controller
+attains 46.78 s average waiting time (28.8% below actuated control,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0079</mn></mrow><annotation encoding="application/x-tex">p=0.0079</annotation></semantics></math>;
+16.2% below IDQN,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">p=0.025</annotation></semantics></math>),
+and under surge demand 61.57 s (34.8% below actuated control,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">p=0.024</annotation></semantics></math>;
+18.0% below a nominal-demand Webster plan, a difference that is
+<strong>not statistically significant</strong>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.29</mn></mrow><annotation encoding="application/x-tex">p=0.29</annotation></semantics></math>).
+The advantage is not uniform: Max Pressure is better at low demand, and
+several controllers are statistically indistinguishable at high demand.
+In a two-signal demonstration the blended variant lowers green-wave
+offset error by 12.0% (9.80 s to 8.62 s), raises throughput (503 to 516
+vehicles), and records no measured spillback (0.00 versus 0.15),
+although its mean waiting time is slightly higher (34.82 s versus 32.92
+s). Under medium demand the largest point-estimate ablation changes are
+for neighbour observations, fairness and spillback, but only the
+spillback comparison reaches conventional significance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.017</mn></mrow><annotation encoding="application/x-tex">p=0.017</annotation></semantics></math>);
+removing reward blending
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>)
+<em>reduces</em> waiting time by 1.0%. With three evaluation seeds per
+controller, a pre-specified family of eight primary comparisons, and
+Bonferroni adjustment, none of the headline differences remains
+significant at the 0.05 level; standardised effect sizes are large but
+unstable at this sample size. All metrics are motor-vehicle measures;
+pedestrians, cyclists, transit users and other road users are outside
+the scope.</p>
+<p><strong>Keywords:</strong> traffic signal control, multi-agent
+reinforcement learning, Double DQN, reward shaping, coordination,
+SUMO.</p>
+<h1 id="introduction">1. Introduction</h1>
+<p>Urban road congestion wastes time, fuel and increases emissions.
+Traffic signals are the cheapest lever available to traffic managers,
+yet most deployed controllers follow fixed plans or simple
+vehicle-actuated rules that cannot adapt to day-to-day demand
+fluctuations or to the coupling between adjacent intersections. A green
+phase that drains one approach can send a platoon into a downstream
+queue with no storage space, creating <em>spillback</em> that blocks the
+upstream junction in turn. A controller that optimises a single junction
+in isolation can therefore move congestion rather than remove it.</p>
+<p>Reinforcement learning has achieved broad success in control, of
+which deep Q-networks are a prominent example <span class="citation" data-cites="mnih2015">(<a href="#ref-mnih2015" role="doc-biblioref"><span class="nocase">Mnih et al.</span>
+2015</a>)</span>. In traffic signal control specifically, both
+single-intersection and network-level formulations have been studied
+<span class="citation" data-cites="wiering2000 eltantawy2013">(<a href="#ref-wiering2000" role="doc-biblioref">Wiering 2000</a>; <a href="#ref-eltantawy2013" role="doc-biblioref">El-Tantawy et al.
+2013</a>)</span>, and multi-agent formulations have been applied to
+networks of signals <span class="citation" data-cites="chu2020multi chen2020thousand">(<a href="#ref-chu2020multi" role="doc-biblioref">Chu et al. 2020</a>; <a href="#ref-chen2020thousand" role="doc-biblioref">Chen et al.
+2020</a>)</span>. A recurring design choice is the reward: most RL
+traffic controllers minimise a local queue or delay measure. This is
+attractive because it is cheap to compute from loop-detector data, but
+it provides no explicit incentive for <em>fairness</em> between
+approaches or for keeping downstream lanes clear. Similarly, a
+controller that sees only its own queues cannot anticipate an arriving
+platoon or align its green phase with the next signal.</p>
+<p>This paper asks whether a <em>simple</em> shared Double DQN with a
+carefully composed local penalty and a small one-hop neighbour message
+can reproduce coordination-related behaviour on a small grid. We present
+the work as an integration of components that are individually
+established in the literature, not as a novel algorithm. The
+contributions are:</p>
+<ol type="1">
+<li>A <strong>decentralised multi-agent formulation</strong> in which
+each junction is an agent that chooses its next green phase every five
+seconds, observes a fixed-size neighbourhood of four adjacent signals,
+and acts independently at execution time. The use of neighbouring
+agents’ state in the observation follows the parameter-shared
+multi-agent pattern of MA2C <span class="citation" data-cites="chu2020multi">(<a href="#ref-chu2020multi" role="doc-biblioref">Chu et al. 2020</a>)</span>.</li>
+<li>A <strong>composite local penalty</strong> that combines queue,
+stops, lane-level fairness and normalised downstream spillback, plus a
+neighbour-penalty blending term with weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>.
+This blending is the one-hop, uniformly weighted restriction of the
+spatially discounted neighbour reward introduced by MA2C <span class="citation" data-cites="chu2020multi">(<a href="#ref-chu2020multi" role="doc-biblioref">Chu et al. 2020</a>)</span>; our contribution is
+the particular penalty composition and its interaction with that term,
+not the blending mechanism itself.</li>
+<li>A <strong>shared-parameter Double DQN learner</strong> (two 128-unit
+hidden layers, Huber loss, hard target updates) trained once for all
+intersections. Parameter sharing and Double DQN are both established
+techniques <span class="citation" data-cites="vanhasselt2016 chu2020multi">(<a href="#ref-vanhasselt2016" role="doc-biblioref">Van Hasselt et al. 2016</a>; <a href="#ref-chu2020multi" role="doc-biblioref">Chu et al.
+2020</a>)</span>; using them together keeps the parameter count
+independent of the number of junctions.</li>
+<li>A <strong>scaled systematic experimental study</strong> in SUMO
+comprising four demand scenarios, four baselines, five ablations, a
+two-signal coordination demonstration, statistical significance tests
+with multiplicity adjustment, and an explicit list of protocol
+deviations and their inferential consequences.</li>
+</ol>
+<p>The remainder of the paper is organised as follows. Section 2 reviews
+prior work. Section 3 states the problem formulation, Section 4 presents
+the proposed method. Section 5 describes the experimental setup, Section
+6 reports results, Section 7 discusses limitations, and Section 8
+concludes.</p>
+<h1 id="related-work">2. Related Work</h1>
+<h2 id="classical-and-model-based-signal-control">2.1 Classical and
+model-based signal control</h2>
+<p>Webster’s formula <span class="citation" data-cites="webster1958">(<a href="#ref-webster1958" role="doc-biblioref">Webster 1958</a>)</span>
+remains the canonical fixed-time benchmark: the cycle length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1.5</mn><mi>L</mi><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C_0=(1.5L+5)/(1-Y)</annotation></semantics></math>
+is computed from the lost time
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+and the sum of critical flow ratios
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>,
+and green time is split in proportion to those ratios. It is simple and
+robust but assumes stationary demand; a fixed plan cannot respond to the
+surge scenario studied here. Vehicle-actuated controllers improve on
+this by extending or terminating green based on detector occupancy, but
+they still optimise one junction at a time. Max Pressure control <span class="citation" data-cites="varaiya2013">(<a href="#ref-varaiya2013" role="doc-biblioref">Varaiya 2013</a>)</span> is the notable exception:
+it selects the phase with the largest difference between upstream and
+downstream pressure. Varaiya defines that pressure from queue counts
+multiplied by turn ratios and saturation flow; <strong>in our
+implementation, detector lane occupancy is used as a detector-level
+proxy for this queue/pressure variable</strong>, which is why the
+baseline and the reward are described in occupancy terms below. Its
+reliance on accurate measurements on every lane makes it a strong
+rule-based comparator and an inspiration for the spillback term of our
+reward.</p>
+<h2 id="reinforcement-learning-for-signal-control">2.2 Reinforcement
+learning for signal control</h2>
+<p>Early RL work on traffic signals used tabular and
+linear-function-approximation Q-learning, including multi-agent control
+<span class="citation" data-cites="wiering2000 eltantawy2013">(<a href="#ref-wiering2000" role="doc-biblioref">Wiering 2000</a>; <a href="#ref-eltantawy2013" role="doc-biblioref">El-Tantawy et al.
+2013</a>)</span>. Architectures such as the DQN <span class="citation" data-cites="mnih2015">(<a href="#ref-mnih2015" role="doc-biblioref"><span class="nocase">Mnih et al.</span>
+2015</a>)</span> were subsequently adapted to lane-level occupancy and
+queue representations; we do not claim priority for that adaptation.
+Double DQN <span class="citation" data-cites="vanhasselt2016">(<a href="#ref-vanhasselt2016" role="doc-biblioref">Van Hasselt et al.
+2016</a>)</span> reduces the overestimation bias of standard DQN by
+decoupling action selection from value evaluation; we adopt it because
+signal-control penalties are noisy and biased value estimates can
+produce unstable phase switching. Pressure-aware deep RL has been
+studied in PressLight <span class="citation" data-cites="wei2019presslight">(<a href="#ref-wei2019presslight" role="doc-biblioref">Wei et al. 2019</a>)</span>, which learns a
+max-pressure-inspired reward for arterial coordination, and
+fairness-aware deep RL signal control has been studied by Li et al.
+<span class="citation" data-cites="li2020fairness">(<a href="#ref-li2020fairness" role="doc-biblioref">Li et al.
+2020</a>)</span>. Neither is combined with the particular penalty
+composition evaluated here, and both are distinct from the lightweight
+detector configuration used in this study. We do not claim that deep
+Q-learning was first applied to traffic signals.</p>
+<h2 id="multi-agent-coordination">2.3 Multi-agent coordination</h2>
+<p>Independent Q-learning (IQL, also denoted independent DQN or IDQN in
+this paper) <span class="citation" data-cites="tan1993">(<a href="#ref-tan1993" role="doc-biblioref">Tan 1993</a>)</span> lets each
+agent learn its own value function while treating other agents as part
+of the environment. It is a natural baseline but suffers from
+non-stationarity. Parameter-sharing algorithms such as MA2C and IA2C
+<span class="citation" data-cites="chu2020multi">(<a href="#ref-chu2020multi" role="doc-biblioref">Chu et al.
+2020</a>)</span> address scalability and were studied in the publicly
+available <code>deeprl_signal_control</code> repository <span class="citation" data-cites="deeprlrepo">(<a href="#ref-deeprlrepo" role="doc-biblioref"><span class="nocase">Chu et al.</span>
+2019</a>)</span>. MA2C augments the state with a fingerprint of
+neighbouring agents’ policies and uses a spatially discounted
+neighbour/global reward (Chu et al., Eq. 9, with discount factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">\alpha=0.75</annotation></semantics></math>);
+on the authors’ Monaco and 5x5-grid benchmarks it outperformed greedy
+control. MPLight <span class="citation" data-cites="chen2020thousand">(<a href="#ref-chen2020thousand" role="doc-biblioref">Chen et al. 2020</a>)</span> incorporates
+max-pressure into a parameter-shared deep RL agent and demonstrated
+city-scale deployment. More recent work enriches the state with pressure
+and demand features <span class="citation" data-cites="zhang2022expression">(<a href="#ref-zhang2022expression" role="doc-biblioref">Zhang et al. 2022</a>)</span>, adds cooperative
+objectives <span class="citation" data-cites="kolat2023cooperative">(<a href="#ref-kolat2023cooperative" role="doc-biblioref">Kolat et al.
+2023</a>)</span>, or learns pressure-aware rewards <span class="citation" data-cites="wei2019presslight">(<a href="#ref-wei2019presslight" role="doc-biblioref">Wei et al.
+2019</a>)</span>.</p>
+<p><strong>Research gap.</strong> Within the methods enumerated above,
+prior work either (i) uses a local queue/delay reward with limited or no
+explicit fairness and spillback terms, (ii) learns a pressure-based
+reward without the fairness term, or (iii) requires sophisticated
+architectures and policy fingerprints that are harder to reproduce with
+a lightweight detector configuration. We therefore ask a narrower
+question: does a <em>simple</em> shared Double DQN with a composed local
+penalty and a one-hop neighbour message exhibit coordination-related
+behaviour on a small grid? We test this with ablations that remove each
+component separately. This gap statement is bounded to the cited set; we
+make no claim of absolute priority or of an empty literature.</p>
+<h1 id="problem-formulation">3. Problem Formulation</h1>
+<h2 id="multi-agent-decision-model">3.1 Multi-agent decision model</h2>
+<p>We model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+signalised intersections as a decentralised partially observable Markov
+decision process. At each decision step
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+every agent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>N</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">i \in \{1,\ldots,N\}</annotation></semantics></math>
+receives an observation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>o</mi><mi>i</mi><mi>t</mi></msubsup><annotation encoding="application/x-tex">o_i^t</annotation></semantics></math>,
+selects an action
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>a</mi><mi>i</mi><mi>t</mi></msubsup><annotation encoding="application/x-tex">a_i^t</annotation></semantics></math>,
+and after the environment advances receives a penalty
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>r</mi><mi>i</mi><mi>t</mi></msubsup><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_i^t \le 0</annotation></semantics></math>.
+Agents act simultaneously and independently: execution requires no
+controller-to-controller communication beyond the neighbour
+observations, which are assumed available through local detectors or a
+short-range message (Section 3.2). The learning objective is to
+<strong>maximise</strong> the discounted return</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><munder><mo>∑</mo><mi>t</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msup><mi>γ</mi><mi>t</mi></msup><mspace width="0.167em"></mspace><msubsup><mi>r</mi><mi>i</mi><mi>t</mi></msubsup><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex"> J = \mathbb{E}\Big[\sum_{t} \sum_{i=1}^{N} \gamma^{t}\, r_i^t \Big], </annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>∈</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\gamma \in (0,1)</annotation></semantics></math>.
+Because each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>r</mi><mi>i</mi><mi>t</mi></msubsup><annotation encoding="application/x-tex">r_i^t</annotation></semantics></math>
+is a negative penalty, maximising
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+is equivalent to minimising the accumulated penalty, which is a
+surrogate for network-wide traveller delay. <strong>The objective and
+every metric in this paper concern motor-vehicle delay only</strong>;
+the scope and the mechanisms affecting excluded road users are stated in
+Section 7.</p>
+<h2 id="observation">3.2 Observation</h2>
+<p>The observation of agent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>o</mi><mi>i</mi></msub><mo>=</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mn mathvariant="bold">𝟏</mn><mo stretchy="false" form="prefix">[</mo><mtext mathvariant="normal">phase</mtext><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>g</mi><mi>i</mi></msub><mi>/</mi><msub><mi>g</mi><mi mathvariant="normal">max</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>d</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>u</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>m</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>m</mi><mrow><mi>i</mi><mi>K</mi></mrow></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+o_i = \big[\, \mathbf{1}[\text{phase}],\; g_i/g_{\max},\; x_i,\; d_i,\; u_i,\; m_{i1},\ldots,m_{iK} \,\big],
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟏</mn><mo stretchy="false" form="prefix">[</mo><mtext mathvariant="normal">phase</mtext><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbf{1}[\text{phase}]</annotation></semantics></math>
+is a two-element one-hot vector (north–south or east–west green),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mi>/</mi><msub><mi>g</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">g_i/g_{\max}</annotation></semantics></math>
+is the elapsed green normalised by the maximum green,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">]</mo><msub><mi>L</mi><mi>i</mi></msub></msup></mrow><annotation encoding="application/x-tex">x_i \in [0,1]^{L_i}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">]</mo><msub><mi>L</mi><mi>i</mi></msub></msup></mrow><annotation encoding="application/x-tex">d_i \in [0,1]^{L_i}</annotation></semantics></math>
+are the halting ratios and densities of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>i</mi></msub><annotation encoding="application/x-tex">L_i</annotation></semantics></math>
+incoming lanes, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">]</mo><msub><mi>M</mi><mi>i</mi></msub></msup></mrow><annotation encoding="application/x-tex">u_i \in [0,1]^{M_i}</annotation></semantics></math>
+is the occupancy of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>i</mi></msub><annotation encoding="application/x-tex">M_i</annotation></semantics></math>
+outgoing lanes. The last part consists of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">K=4</annotation></semantics></math>
+fixed neighbour slots</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">present</mtext><mo>,</mo><mspace width="0.278em"></mspace><mn mathvariant="bold">𝟏</mn><mo stretchy="false" form="prefix">[</mo><msub><mtext mathvariant="normal">phase</mtext><mi>j</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>g</mi><mi>j</mi></msub><mi>/</mi><msub><mi>g</mi><mi mathvariant="normal">max</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex"> m_{ij} = [\,\text{present},\; \mathbf{1}[\text{phase}_j],\; g_j/g_{\max},\; \bar{x}_j \,], </annotation></semantics></math></p>
+<p>that is, a presence flag, the neighbour’s phase one-hot, its
+normalised elapsed green and its mean halting ratio. Missing neighbours
+are zero-filled and masked by the presence flag, so the same network
+handles boundary and interior junctions. In the grid experiments each
+junction has eight incoming and eight outgoing lanes, giving an
+observation dimension of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>16</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>47</mn></mrow><annotation encoding="application/x-tex">2+1+16+8+4\times5 = 47</annotation></semantics></math>.</p>
+<p>Table A maps each observation field to its assumed source and
+cadence. Fields marked <em>simulated</em> are simulator state that a
+physical deployment would need to obtain from detectors or a message;
+they are not claimed to be directly measurable hardware outputs. The
+decision/message cadence equals the action interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\Delta t = 5</annotation></semantics></math>
+s. We assume zero latency and no message loss in the main experiments;
+this assumption is revisited in Section 7, where the no-neighbour
+ablation A1 serves as the local-only fallback.</p>
+<h2 id="action-and-signal-timing">3.3 Action and signal timing</h2>
+<p>The action
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">a_i \in \{0,1\}</annotation></semantics></math>
+selects the <em>next</em> green:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+= north–south,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>
+= east–west. A decision is taken every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\Delta t = 5</annotation></semantics></math>
+s. Before switching, a 3 s yellow interval is inserted. A green phase
+must last at least 10 s and is forced to end after 60 s. These
+constraints are enforced in the environment, so the learner cannot
+select unsafe phase durations.</p>
+<h2 id="composite-reward-fully-specified">3.4 Composite reward, fully
+specified</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>ℓ</mi></mrow></msub><annotation encoding="application/x-tex">x_{i\ell}</annotation></semantics></math>
+be the halting ratio of incoming lane
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math>
+of junction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>n</mi><mi>i</mi><mrow><mi mathvariant="normal">m</mi><mo mathvariant="normal">→</mo><mi mathvariant="normal">h</mi></mrow></msubsup><annotation encoding="application/x-tex">n^{\mathrm{m\to h}}_{i}</annotation></semantics></math>
+the number of moving-to-halted transitions observed on the incoming
+lanes during the last decision interval, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">u_{ij}</annotation></semantics></math>
+the occupancy of outgoing lane
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+We define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>L</mi><mi>i</mi></msub></mfrac><munder><mo>∑</mo><mi>ℓ</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>ℓ</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mfrac><msubsup><mi>n</mi><mi>i</mi><mrow><mi mathvariant="normal">m</mi><mo mathvariant="normal">→</mo><mi mathvariant="normal">h</mi></mrow></msubsup><msub><mi>C</mi><mi>i</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>F</mi><mi>i</mi></msub><mo>=</mo><msub><mrow><mi mathvariant="normal">std</mi><mo>⁡</mo></mrow><mi>ℓ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>ℓ</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>M</mi><mi>i</mi></msub></mfrac><munder><mo>∑</mo><mi>j</mi></munder><mfrac><mrow><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+Q_i = \frac{1}{L_i}\sum_{\ell} x_{i\ell}, \qquad
+S_i = \frac{n^{\mathrm{m\to h}}_{i}}{C_i}, \qquad
+F_i = \operatorname{std}_{\ell}(x_{i\ell}), \qquad
+B_i = \frac{1}{M_i}\sum_{j}\frac{\max(0, u_{ij}-\theta)}{(1-\theta)},
+</annotation></semantics></math></p>
+<p>with spillback threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">\theta = 0.6</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>i</mi></msub><annotation encoding="application/x-tex">C_i</annotation></semantics></math>
+the total storage capacity (maximum number of queued vehicles) over the
+incoming lanes of junction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.
+With this normalisation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>i</mi></msub><mo>,</mo><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">Q_i, u_{ij} \in [0,1]</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">S_i \in [0,1]</annotation></semantics></math>
+by construction;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">F_i \in [0,0.5]</annotation></semantics></math>
+because it is the standard deviation of quantities bounded in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>.
+The local penalty is the weighted sum</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mi>−</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>w</mi><mi>Q</mi></msub><msub><mi>Q</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mi>S</mi></msub><msub><mi>S</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mi>F</mi></msub><msub><mi>F</mi><mi>i</mi></msub><mo>+</mo><msub><mi>w</mi><mi>B</mi></msub><msub><mi>B</mi><mi>i</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+r_i = -\big( w_Q Q_i + w_S S_i + w_F F_i + w_B B_i \big),
+</annotation></semantics></math></p>
+<p>with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>w</mi><mi>Q</mi></msub><mo>,</mo><msub><mi>w</mi><mi>S</mi></msub><mo>,</mo><msub><mi>w</mi><mi>F</mi></msub><mo>,</mo><msub><mi>w</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1.0</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.5</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.25</mn><mo>,</mo><mspace width="0.167em"></mspace><mn>0.5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(w_Q,w_S,w_F,w_B)=(1.0,\,0.5,\,0.25,\,0.5)</annotation></semantics></math>.
+The weights are heuristic: the queue term is the primary proxy for
+vehicle delay and is given unit weight; stops are a secondary delay
+proxy at half weight; fairness is deliberately smaller because it is a
+distributional rather than an efficiency objective; spillback receives
+half weight to make downstream storage an explicit but not dominant
+concern. We did <strong>not</strong> run a weight-sensitivity sweep, and
+the weights are not claimed to be optimal.</p>
+<p>Two definitional points deserve emphasis. First,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>i</mi></msub><annotation encoding="application/x-tex">F_i</annotation></semantics></math>
+is computed across <em>lanes</em>, which in this network are the
+detector-level units corresponding to approach groups; it is therefore a
+detector-level proxy for approach-level equity, and a true
+movement-level fairness definition (e.g., per-turning-movement waiting
+time) was not evaluated. Second, the reward uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">\theta=0.6</annotation></semantics></math>
+whereas the evaluation diagnostic in Section 5.3 flags occupancy above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9</mn><annotation encoding="application/x-tex">0.9</annotation></semantics></math>.
+The lower reward threshold starts penalising incoming spillback risk
+before a lane is nearly full, producing a smoother training signal; the
+higher diagnostic threshold counts only severe spillback events. They
+are different quantities by design, not a contradiction.</p>
+<p>Each agent’s training penalty is blended with the mean local penalty
+of its adjacent signals,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>r</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>r</mi><mi>i</mi></msub><mo>+</mo><mi>λ</mi><mspace width="0.167em"></mspace><mfrac><mn>1</mn><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi mathvariant="script">𝒩</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi mathvariant="script">𝒩</mi><mi>i</mi></msub></mrow></munder><msub><mi>r</mi><mi>j</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\tilde r_i = (1-\lambda)\, r_i + \lambda\,\frac{1}{|\mathcal{N}_i|}\sum_{j\in\mathcal{N}_i} r_j,
+</annotation></semantics></math></p>
+<p>with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.3</annotation></semantics></math>.
+Setting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>
+recovers the purely local objective (ablation A4). <strong>During
+training the simulator exposes all agents’ local penalties
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>j</mi></msub><annotation encoding="application/x-tex">r_j</annotation></semantics></math>
+to the centralised learner, which forms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>r</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\tilde r_i</annotation></semantics></math>
+as the training target; at execution time the policy uses only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>i</mi></msub><annotation encoding="application/x-tex">o_i</annotation></semantics></math>
+and neighbour penalties are not available.</strong> The neighbour
+message therefore carries state, not rewards, at run time.</p>
+<h3 id="table-a-observation-fields-assumed-source-and-cadence">Table A —
+Observation fields, assumed source and cadence</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Field</th>
+<th>Symbol</th>
+<th>Assumed source</th>
+<th>Cadence / note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Current phase one-hot</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟏</mn><mo stretchy="false" form="prefix">[</mo><mtext mathvariant="normal">phase</mtext><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbf{1}[\text{phase}]</annotation></semantics></math></td>
+<td>Local signal controller state</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>Normalised elapsed green</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mi>/</mi><msub><mi>g</mi><mi mathvariant="normal">max</mi></msub></mrow><annotation encoding="application/x-tex">g_i/g_{\max}</annotation></semantics></math></td>
+<td>Local signal controller state</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>Halting ratio per incoming lane</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math></td>
+<td>Stop-line detector (occupancy near zero speed)</td>
+<td>5 s aggregate</td>
+</tr>
+<tr>
+<td>Density per incoming lane</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math></td>
+<td>Detector occupancy (simulated)</td>
+<td>5 s aggregate</td>
+</tr>
+<tr>
+<td>Occupancy per outgoing lane</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math></td>
+<td>Downstream detector (simulated/assumed available)</td>
+<td>5 s aggregate</td>
+</tr>
+<tr>
+<td>Neighbour phase / elapsed green / mean halting</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">m_{ij}</annotation></semantics></math></td>
+<td>Short-range message from adjacent controller, or upstream detector
+proxy</td>
+<td>5 s; assumed noiseless, zero-latency</td>
+</tr>
+</tbody>
+</table>
+<h1 id="methodology">4. Methodology</h1>
+<h2 id="shared-double-dqn">4.1 Shared Double DQN</h2>
+<p>All agents share a single action-value network
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>;</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q(s,a;\theta)</annotation></semantics></math>
+implemented as two fully connected layers of 128 rectified linear unit
+(ReLU) activations followed by a two-unit linear output. Double DQN
+computes the target with the online network for action selection and the
+target network for evaluation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>r</mi><mo>+</mo><mi>γ</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Q</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi>s</mi><mo>′</mo></msup><mo>,</mo><mrow><mi mathvariant="normal">arg</mi><mo>⁡</mo></mrow><munder><mi mathvariant="normal">max</mi><mi>a</mi></munder><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>s</mi><mo>′</mo></msup><mo>,</mo><mi>a</mi><mo>;</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>;</mo><msup><mi>θ</mi><mo>−</mo></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y = r + \gamma\, (1-d)\, Q\big(s&#39;, \arg\max_a Q(s&#39;,a;\theta); \theta^-\big),
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>−</mo></msup><annotation encoding="application/x-tex">\theta^-</annotation></semantics></math>
+is a copy of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>
+refreshed every 500 learning steps. Transitions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>,</mo><mi>r</mi><mo>,</mo><msup><mi>s</mi><mo>′</mo></msup><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(s,a,r,s&#39;,d)</annotation></semantics></math>
+are stored in a replay buffer of 50,000 samples and sampled in
+mini-batches of 128. The loss is the Huber loss with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\delta=1</annotation></semantics></math>,
+optimised with Adam at learning rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5\times10^{-4}</annotation></semantics></math>;
+the discount factor is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">\gamma=0.95</annotation></semantics></math>.
+Exploration uses linear
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>-greedy
+decay from 1.0 to 0.05 over the first 60% of training. Learning starts
+after 1,000 transitions in the full protocol (500 in the scaled run) and
+uses two gradient steps per environment step in the scaled run.</p>
+<p>Because the parameters are shared, the number of learnable weights is
+independent of the number of intersections. At execution time each agent
+computes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">arg</mi><mo>⁡</mo></mrow><msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mi>a</mi></msub><mi>Q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>i</mi></msub><mo>,</mo><mi>a</mi><mo>;</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a_i=\arg\max_a Q(o_i,a;\theta)</annotation></semantics></math>
+from its own observation; the neighbour slots are part of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mi>i</mi></msub><annotation encoding="application/x-tex">o_i</annotation></semantics></math>,
+so coordination is implicit in the state and the blended training
+penalty, and no central controller is needed. We emphasise that this
+concerns <strong>parameter count only</strong>: per-step inference and
+rollout computation still grow with the number of junctions.</p>
+<h2 id="training-procedure">4.2 Training procedure</h2>
+<p>Algorithm 1 summarises one training episode.</p>
+<pre><code>Algorithm 1  One training episode
+input: episode index e, demand schedule, replay buffer B, networks Q and Q^-
+(level, ratio, surge) &lt;- schedule(e)
+o &lt;- env.reset(seed, level, ratio, surge)
+epsilon &lt;- linear_decay(e)
+while not done:
+  for each agent i: a_i &lt;- epsilon_greedy(Q(o_i), epsilon)
+  o&#39;, r, done &lt;- env.step(a_1, ..., a_N)
+  for each agent i: B.add(o_i, a_i, r_i, o&#39;_i, done)
+  if |B| &gt;= learn_start:
+    repeat K_grad times: sample mini-batch and take a Double-DQN Huber gradient step
+    every T steps: Q^- &lt;- Q
+  o &lt;- o&#39;
+record SUMO tripinfo metrics</code></pre>
+<p>For each episode, a demand level, a directional ratio and a surge
+flag are sampled from a fixed schedule that cycles through the scenarios
+of Section 5. The environment is reset, the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+schedule is updated, and for every decision step the agents select
+actions, the environment advances five simulated seconds, and the
+transitions are stored. Once the replay buffer contains enough samples,
+mini-batch gradient steps are performed and the target network is
+refreshed periodically. At the end of the episode, SUMO trip information
+is used to compute waiting time, travel time, queue, throughput, stops,
+emissions and coordination error. Evaluation episodes use the learned
+weights with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\epsilon=0</annotation></semantics></math>
+on unseen random seeds.</p>
+<h2 id="hyperparameters-of-the-learned-controllers">4.3 Hyperparameters
+of the learned controllers</h2>
+<p>Table B reports the settings used by every learned controller. All
+settings are taken from the shared configuration; the scaled-run
+deviations are listed in Section 5.4.</p>
+<h3 id="table-b-learning-settings">Table B — Learning settings</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Applies to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Network</td>
+<td>2 x 128 ReLU + 2 linear outputs</td>
+<td>proposed, all ablations, IDQN (per-junction copies)</td>
+</tr>
+<tr>
+<td>Loss / optimiser</td>
+<td>Huber
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\delta=1</annotation></semantics></math>)
+/ Adam</td>
+<td>all learned controllers</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">5\times10^{-4}</annotation></semantics></math></td>
+<td>all learned controllers</td>
+</tr>
+<tr>
+<td>Discount
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></td>
+<td>0.95</td>
+<td>all learned controllers</td>
+</tr>
+<tr>
+<td>Replay buffer / mini-batch</td>
+<td>50,000 / 128</td>
+<td>all learned controllers</td>
+</tr>
+<tr>
+<td>Target update</td>
+<td>every 500 steps (50 in demo)</td>
+<td>proposed, ablations, IDQN</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>
+schedule</td>
+<td>1.0 to 0.05 over first 60% of training</td>
+<td>all learned controllers</td>
+</tr>
+<tr>
+<td>Learning starts after</td>
+<td>1,000 transitions (500 scaled; 100 demo)</td>
+<td>all learned controllers</td>
+</tr>
+<tr>
+<td>Gradient steps per env step</td>
+<td>2 in scaled run</td>
+<td>all learned controllers</td>
+</tr>
+<tr>
+<td>Observation</td>
+<td>47-dim with neighbour slots</td>
+<td>proposed, ablations A2–A5</td>
+</tr>
+<tr>
+<td>Observation (local only)</td>
+<td>19-dim, no neighbour slots or downstream occupancy</td>
+<td>IDQN, ablation A1</td>
+</tr>
+<tr>
+<td>Penalty</td>
+<td>composite (queue, stops, fairness, spillback)</td>
+<td>proposed, ablations A1–A3, A5</td>
+</tr>
+<tr>
+<td>Penalty</td>
+<td>queue only,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-\bar{x}_i</annotation></semantics></math></td>
+<td>IDQN</td>
+</tr>
+<tr>
+<td>Blending
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></td>
+<td>0.3 (0 for A4)</td>
+<td>proposed, ablations except A4</td>
+</tr>
+</tbody>
+</table>
+<p>IDQN uses one independent network per junction rather than shared
+parameters; its optimiser, buffer, exploration and update settings are
+the shared ones in Table B. <strong>A separate tuning budget for IDQN
+was not recorded, and no tuning sweep for IDQN is reported</strong>; we
+therefore cannot claim that IDQN was tuned to its best attainable
+performance. This is listed as a limitation in Section 7.</p>
+<h1 id="experimental-setup">5. Experimental Setup</h1>
+<h2 id="networks-and-demand">5.1 Networks and demand</h2>
+<p>Experiments use SUMO <span class="citation" data-cites="lopez2018microscopic">(<a href="#ref-lopez2018microscopic" role="doc-biblioref">Alvarez Lopez et al. 2018</a>)</span> with the
+TraCI/libsumo interface. Networks are generated with
+<code>netgenerate</code>: a 2x2 grid for the main results, a 3x3 grid
+and a 1x5 corridor for scale checks, and a two-signal pair for the
+coordination demo. Links are 300 m long with two lanes per approach and
+a speed limit of 13.89 m/s. Demand is Poissonian at every entry edge.
+The original 300/500/700 veh/h per entry were increased to <strong>low =
+600</strong>, <strong>medium = 900</strong> and <strong>high =
+1200</strong> veh/h per entry, because the original values left the 300
+m two-lane grid lightly loaded (queues below one vehicle per lane).
+Three directional ratios (1:1, 2:1, 3:1) are used during training, and
+the surge scenario ramps demand from 900 to 1350 veh/h between 35% and
+60% of the episode with a 3:1 directional ratio.</p>
+<h2 id="baselines-and-ablations">5.2 Baselines and ablations</h2>
+<p>We compare against four baselines:</p>
+<ul>
+<li><strong>Webster fixed-time</strong> — cycle and splits computed from
+the nominal demand of the scenario; a fixed plan cannot anticipate the
+surge.</li>
+<li><strong>SUMO actuated</strong> — built-in actuated control with the
+same 10 s minimum and 60 s maximum green.</li>
+<li><strong>Max Pressure</strong> — phase chosen by the difference
+between incoming and outgoing lane occupancies, our detector-level proxy
+<span class="citation" data-cites="varaiya2013">(<a href="#ref-varaiya2013" role="doc-biblioref">Varaiya 2013</a>)</span>
+for Varaiya’s queue-count pressure (Section 2.1).</li>
+<li><strong>Independent DQN (IDQN)</strong> — one network per junction,
+trained on local observations only (no neighbour slots, no downstream
+occupancy) with a queue-only penalty
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-\bar{x}_i</annotation></semantics></math>;
+settings in Table B.</li>
+</ul>
+<p>Five ablations isolate the proposed components: <strong>A1</strong>
+removes neighbour observations; <strong>A2</strong> removes the
+spillback term; <strong>A3</strong> removes the fairness term;
+<strong>A4</strong> sets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>;
+<strong>A5</strong> trains on a single demand level.</p>
+<h2 id="metrics-and-statistical-testing">5.3 Metrics and statistical
+testing</h2>
+<p>After a 90 s warm-up (300 s in the full protocol), we record
+per-vehicle waiting time and travel time, average queue, throughput,
+stops per vehicle, corridor travel time and CO2 emissions from SUMO’s
+tripinfo and HBEFA emissions output. Two network-level diagnostics are
+computed: the fraction of time an outgoing lane occupancy exceeds 0.9
+(<em>spillback fraction</em>) and the mean absolute difference between a
+signal’s green start and the downstream signal’s green start shifted by
+the link travel time (<em>offset error</em>, zero for a perfect green
+wave).</p>
+<p><strong>Independent unit.</strong> The sample units in the reported
+tests are the three evaluation-seed runs (seeds 101, 102, 103) for each
+scenario and controller. Training seeds do not enter the tests. This
+makes the tests evaluate variability across evaluation seeds of
+essentially the same trained policy; it does <strong>not</strong>
+provide replication at the level of the training run. We therefore treat
+the evaluation seed as the unit actually analysed while flagging the
+resulting pseudoreplication as a limitation (Section 7).</p>
+<p><strong>Primary family.</strong> We pre-specify the eight comparisons
+of the proposed controller against the four baselines (Webster,
+actuated, Max Pressure, IDQN) under the two regimes where a benefit was
+claimed, medium and surge demand. Bonferroni adjustment is applied
+within this family of eight
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mtext mathvariant="normal">adj</mtext></msub><mo>=</mo><mn>0.05</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>0.00625</mn></mrow><annotation encoding="application/x-tex">\alpha_{\text{adj}} = 0.05/8 = 0.00625</annotation></semantics></math>).
+All remaining comparisons — including the other two demand regimes, the
+ablations, and the secondary metrics — are labelled
+<strong>exploratory</strong> and are not used to support significance
+claims. Welch’s unequal-variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-test
+is used throughout; effect sizes are standardised mean differences
+(Cohen’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>)
+and 95% confidence intervals are computed for the mean reduction from
+the reported per-seed means and standard deviations with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=3</annotation></semantics></math>
+per group (Table C).</p>
+<h3 id="table-c-pre-specified-primary-comparisons-recomputed-from-reported-per-seed-data">Table
+C — Pre-specified primary comparisons (recomputed from reported per-seed
+data)</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Regime</th>
+<th>Comparator</th>
+<th>Reduction (s)</th>
+<th>95% CI (s)</th>
+<th>Cohen’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></th>
+<th>Raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+<th>Bonferroni-adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Medium</td>
+<td>Webster</td>
+<td>0.72</td>
+<td>[-13.97, 15.42]</td>
+<td>0.16</td>
+<td>0.8848</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Actuated</td>
+<td>18.93</td>
+<td>[12.00, 25.87]</td>
+<td>8.03</td>
+<td>0.0079</td>
+<td>0.063</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Max Pressure</td>
+<td>1.21</td>
+<td>[-7.02, 9.43]</td>
+<td>0.45</td>
+<td>0.6925</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>IDQN</td>
+<td>9.03</td>
+<td>[3.58, 14.48]</td>
+<td>4.59</td>
+<td>0.0245</td>
+<td>0.196</td>
+</tr>
+<tr>
+<td>Surge</td>
+<td>Webster</td>
+<td>13.52</td>
+<td>[-11.54, 38.58]</td>
+<td>1.23</td>
+<td>0.2862</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Surge</td>
+<td>Actuated</td>
+<td>32.82</td>
+<td>[11.93, 53.71]</td>
+<td>3.68</td>
+<td>0.0243</td>
+<td>0.195</td>
+</tr>
+<tr>
+<td>Surge</td>
+<td>Max Pressure</td>
+<td>9.56</td>
+<td>[-14.91, 34.04]</td>
+<td>1.32</td>
+<td>0.3124</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Surge</td>
+<td>IDQN</td>
+<td>6.05</td>
+<td>[-15.00, 27.10]</td>
+<td>0.67</td>
+<td>0.5430</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<p>Reductions are comparator minus proposed, so positive values favour
+the proposed controller. Effect sizes and intervals are derived
+statistics computed from the per-seed means and standard deviations in
+<code>results/summary.md</code>; those summary SDs use the population
+convention (ddof = 0), whereas the Welch
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-values
+are computed from the same seeds with the sample convention (ddof = 1),
+so the intervals are slightly narrower than a sample-SD recomputation
+(for example, medium versus actuated:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>12.00</mn><mo>,</mo><mn>25.87</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[12.00, 25.87]</annotation></semantics></math>
+versus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>10.42</mn><mo>,</mo><mn>27.44</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[10.42, 27.44]</annotation></semantics></math>).
+They are unstable at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=3</annotation></semantics></math>
+(the large
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+values reflect the very small within-group SD of 1.09 s for the medium
+proposed group) and must not be read as population effect estimates.
+<strong>Under the pre-specified Bonferroni family, none of the eight
+primary comparisons remains significant at the 0.05 level.</strong> The
+secondary metrics are not tested for significance.</p>
+<h2 id="protocols">5.4 Protocols</h2>
+<p>The full protocol specified for this project uses a 3x3 grid, 3600 s
+episodes with 300 s warm-up, 300 training episodes, five training seeds
+and ten evaluation seeds. For the results reported here we use a
+<strong>scaled protocol</strong> imposed by the available single-CPU
+budget: 2x2 grid, 900 s episodes with 90 s warm-up, 40 training
+episodes, two training seeds for the proposed controller and IDQN, one
+seed per ablation, and three unseen evaluation seeds per scenario. The
+experiment runner is resumable and stops at a per-call wall-clock
+budget; the same command is re-run until all models are complete. The
+two-signal demo uses a shorter schedule: six 600 s training episodes
+with 60 s warm-up, training seed 0 and evaluation seed 201, and an
+abbreviated learner (learning starts after 100 transitions, target
+update every 50 steps). Its exact per-seed records are released as
+<code>results_pair/coordination.csv</code> and
+<code>results_pair/timeline_*.csv</code>.</p>
+<h3 id="table-d-protocol-deviations-and-inferential-consequences">Table
+D — Protocol deviations and inferential consequences</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Deviation from full protocol</th>
+<th>Consequence for inference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2x2 grid instead of 3x3</td>
+<td>No evidence about scaling to larger networks; 3x3 and 1x5 were
+generated and smoke-tested only.</td>
+</tr>
+<tr>
+<td>900 s / 90 s warm-up episodes instead of 3600 s / 300 s</td>
+<td>Fewer trips per episode; greater sensitivity to warm-up and to the
+surge ramp window.</td>
+</tr>
+<tr>
+<td>40 training episodes instead of 300</td>
+<td>Policies may be under-trained; results describe this budget, not
+convergence.</td>
+</tr>
+<tr>
+<td>Two training seeds (proposed, IDQN) and one per ablation; three
+evaluation seeds</td>
+<td>Tests analyse evaluation-seed variability, not training-run
+variability; pseudoreplication and low power. Ablation seed uncertainty
+is unquantified.</td>
+</tr>
+<tr>
+<td>Demand recalibrated from 300/500/700 to 600/900/1200 veh/h</td>
+<td>Comparisons are valid only at the reported demand levels.</td>
+</tr>
+<tr>
+<td>Webster plan uses nominal demand under surge</td>
+<td>The 18.0% surge advantage is against an uninformed plan, not a
+surge-aware fixed-time optimum.</td>
+</tr>
+<tr>
+<td>NumPy implementation instead of PyTorch</td>
+<td>Algorithm is identical; no separate numerical-validation study was
+run for this implementation.</td>
+</tr>
+<tr>
+<td>Reward thresholds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">\theta=0.6</annotation></semantics></math>
+(training) vs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9</mn><annotation encoding="application/x-tex">0.9</annotation></semantics></math>
+(diagnostic)</td>
+<td>Different quantities by design (Section 3.4); diagnostic spillback
+is not the reward signal.</td>
+</tr>
+<tr>
+<td>Two-signal demo uses abbreviated learner and a single evaluation
+seed</td>
+<td>Demo is an existence demonstration, not an independently replicated
+test.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="results">6. Results</h1>
+<h2 id="main-comparison">6.1 Main comparison</h2>
+<p>Table 1 reports the mean waiting time per vehicle for all controllers
+on each demand scenario. Among the five main controllers, the proposed
+controller has the lowest waiting-time point estimate under medium
+(46.78 s) and surge (61.57 s) demand. Under medium demand it improves on
+actuated control by 28.8%
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0079</mn></mrow><annotation encoding="application/x-tex">p=0.0079</annotation></semantics></math>)
+and on IDQN by 16.2%
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">p=0.025</annotation></semantics></math>),
+but the differences from Webster (1.5%,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.88</mn></mrow><annotation encoding="application/x-tex">p=0.88</annotation></semantics></math>)
+and Max Pressure (2.5%,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.69</mn></mrow><annotation encoding="application/x-tex">p=0.69</annotation></semantics></math>)
+are not statistically significant. Under surge demand it improves on
+actuated control by 34.8%
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">p=0.024</annotation></semantics></math>)
+but not significantly on Webster (18.0%,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.29</mn></mrow><annotation encoding="application/x-tex">p=0.29</annotation></semantics></math>),
+whose plan is deliberately nominal-demand. At low demand Max Pressure is
+best (28.62 s versus 31.83 s for the proposed method), and at high
+demand Webster (78.76 s), A4 (70.91 s) and IDQN (76.88 s) are at least
+as good as the proposed controller (79.16 s). The evidence therefore
+does not support a claim of uniform superiority; the benefit is
+concentrated in moderate and surge conditions.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Low</th>
+<th>Medium</th>
+<th>High</th>
+<th>Surge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>proposed</td>
+<td>31.83</td>
+<td>46.78</td>
+<td>79.16</td>
+<td>61.57</td>
+</tr>
+<tr>
+<td>webster</td>
+<td>31.30</td>
+<td>47.50</td>
+<td>78.76</td>
+<td>75.09</td>
+</tr>
+<tr>
+<td>actuated</td>
+<td>37.08</td>
+<td>65.72</td>
+<td>105.44</td>
+<td>94.39</td>
+</tr>
+<tr>
+<td>max_pressure</td>
+<td>28.62</td>
+<td>47.99</td>
+<td>77.03</td>
+<td>71.13</td>
+</tr>
+<tr>
+<td>idqn</td>
+<td>35.76</td>
+<td>55.81</td>
+<td>76.88</td>
+<td>67.62</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 1: Average waiting time (s/vehicle) by scenario.</em></p>
+<p>At unadjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\alpha=0.05</annotation></semantics></math>
+the significant reductions are against the actuated controller at
+medium, high and surge demand and against IDQN at medium demand;
+differences against Webster and Max Pressure are generally small and
+non-significant given three evaluation seeds. Under the pre-specified
+Bonferroni family of eight primary comparisons (Table C), however,
+<strong>no headline difference remains significant</strong> (smallest
+adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.063</mn></mrow><annotation encoding="application/x-tex">p=0.063</annotation></semantics></math>,
+for medium demand versus actuated control). The high-demand comparison
+against actuated control is exploratory and does not counteract the fact
+that the proposed controller is worse than Webster, A4 and IDQN there.
+The confidence intervals in Table C are wide and frequently include
+zero, so the data are consistent with no difference from Webster or Max
+Pressure under medium demand and from any baseline except actuated
+control under surge demand.</p>
+<p>Table 2 extends the comparison to the remaining metrics under medium
+demand. Relative to Webster, the proposed controller has a shorter
+travel time (151.45 s versus 158.57 s), higher throughput (986.67 versus
+934.00 vehicles) and a lower spillback fraction (0.27 versus 0.32), but
+Webster produces slightly lower CO2 and a marginally smaller offset
+error. The last row of Table 2 names the best <em>comparator</em> for
+each metric rather than declaring a single best baseline: no one
+baseline leads every column. In particular, IDQN has the lowest
+spillback fraction (0.25) among the listed controllers, so the proposed
+controller does not lead that metric. Gains in throughput and travel
+time are clearer than gains in delay, but the secondary metrics are not
+tested for significance.</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Travel time (s)</th>
+<th>Queue (veh/lane)</th>
+<th>Throughput</th>
+<th>Stops/veh</th>
+<th>CO2 (kg)</th>
+<th>Spillback</th>
+<th>Offset error (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proposed</td>
+<td>151.45</td>
+<td>5.36</td>
+<td>986.67</td>
+<td>4.09</td>
+<td>304.93</td>
+<td>0.27</td>
+<td>9.01</td>
+</tr>
+<tr>
+<td>Webster fixed-time</td>
+<td>158.57</td>
+<td>5.34</td>
+<td>934.00</td>
+<td>5.01</td>
+<td>297.10</td>
+<td>0.32</td>
+<td>8.89</td>
+</tr>
+<tr>
+<td>Best comparator (named)</td>
+<td>Max Pressure 155.25</td>
+<td>IDQN 5.25</td>
+<td>Max Pressure 959.00</td>
+<td>Actuated 2.63</td>
+<td>Webster 297.10</td>
+<td>IDQN 0.25</td>
+<td>Webster 8.89</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 2: Secondary metrics under medium demand. The third row
+reports the best value among the four baselines and names the controller
+that attains it; it is not a claim about the proposed
+controller.</em></p>
+<h2 id="ablation-study">6.2 Ablation study</h2>
+<p>Figure 1 (<code>results/figures/ablations.png</code>) and Table 3
+quantify the contribution of each component on the pooled sample. Under
+medium demand, removing neighbour observations (A1) increases waiting
+time by 33.1% relative to the proposed controller, removing fairness
+(A3) by 21.7%, and removing spillback (A2) by 11.5%. These are the
+largest point-estimate changes, but only the spillback comparison
+reaches conventional significance
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.017</mn></mrow><annotation encoding="application/x-tex">p=0.017</annotation></semantics></math>);
+the neighbour and fairness comparisons do not
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.059</mn></mrow><annotation encoding="application/x-tex">p=0.059</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.244</mn></mrow><annotation encoding="application/x-tex">p=0.244</annotation></semantics></math>).
+Setting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>
+(A4) <strong>reduces</strong> waiting time by 1.0% under medium demand
+(46.30 s versus 46.78 s) and is slightly better when all scenarios are
+pooled, so the value of reward blending is scenario-dependent and is
+<strong>not</strong> supported as a source of lower waiting time in this
+run. Training on a single demand level (A5) is also marginally better
+pooled (53.69 s versus 54.83 s) but worse under medium demand (50.01 s
+versus 46.78 s). The pooled ordering should therefore not be read as
+evidence that any component is harmful; it reflects the high-demand
+regime where A4 and A5 are strongest. All ablations use one training
+seed, so their uncertainty is not replicated at the training-run
+level.</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Waiting time (s)</th>
+<th>Change vs. proposed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proposed</td>
+<td>54.83</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>A1 no neighbours</td>
+<td>67.55</td>
+<td>23.2%</td>
+</tr>
+<tr>
+<td>A2 no spillback</td>
+<td>59.10</td>
+<td>7.8%</td>
+</tr>
+<tr>
+<td>A3 no fairness</td>
+<td>59.20</td>
+<td>8.0%</td>
+</tr>
+<tr>
+<td>A4
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math></td>
+<td>53.55</td>
+<td>-2.3%</td>
+</tr>
+<tr>
+<td>A5 single demand</td>
+<td>53.69</td>
+<td>-2.1%</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table 3: Ablation results (all scenarios pooled).</em></p>
+<p>Table E reports the medium-demand ablation values alongside the
+pooled values so that the medium percentages quoted above are checkable
+against reported numbers.</p>
+<h3 id="table-e-ablation-waiting-time-s-by-scenario">Table E — Ablation
+waiting time (s) by scenario</h3>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Low</th>
+<th>Medium</th>
+<th>High</th>
+<th>Surge</th>
+<th>Pooled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proposed</td>
+<td>31.83</td>
+<td>46.78</td>
+<td>79.16</td>
+<td>61.57</td>
+<td>54.83</td>
+</tr>
+<tr>
+<td>A1 no neighbours</td>
+<td>39.24</td>
+<td>62.28</td>
+<td>91.50</td>
+<td>77.18</td>
+<td>67.55</td>
+</tr>
+<tr>
+<td>A2 no spillback</td>
+<td>34.53</td>
+<td>52.17</td>
+<td>79.06</td>
+<td>70.64</td>
+<td>59.10</td>
+</tr>
+<tr>
+<td>A3 no fairness</td>
+<td>31.27</td>
+<td>56.94</td>
+<td>82.21</td>
+<td>66.39</td>
+<td>59.20</td>
+</tr>
+<tr>
+<td>A4
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math></td>
+<td>31.95</td>
+<td>46.30</td>
+<td>70.91</td>
+<td>65.04</td>
+<td>53.55</td>
+</tr>
+<tr>
+<td>A5 single demand</td>
+<td>30.08</td>
+<td>50.01</td>
+<td>74.24</td>
+<td>60.43</td>
+<td>53.69</td>
+</tr>
+</tbody>
+</table>
+<p><em>Medium-demand changes versus proposed, from the table: A1 +33.1%,
+A2 +11.5%, A3 +21.7%, A4 -1.0%, A5 +6.9%. Pooled changes are those in
+Table 3.</em></p>
+<h2 id="coordination-demo">6.3 Coordination demo</h2>
+<p>On the two-signal pair we compare the proposed controller
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\lambda=0.3</annotation></semantics></math>)
+with the unlinked variant A4
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>)
+using the released <code>results_pair/coordination.csv</code> artifact
+(training seed 0, evaluation seed 201; Section 5.4). Table F reports the
+four quantities exactly as released.</p>
+<h3 id="table-f-two-signal-demo-released-artifact">Table F — Two-signal
+demo (released artifact)</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Proposed
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\lambda=0.3</annotation></semantics></math>)</th>
+<th>A4
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean waiting time (s)</td>
+<td>34.82</td>
+<td>32.92</td>
+</tr>
+<tr>
+<td>Throughput (vehicles)</td>
+<td>516</td>
+<td>503</td>
+</tr>
+<tr>
+<td>Spillback fraction</td>
+<td>0.00</td>
+<td>0.15</td>
+</tr>
+<tr>
+<td>Offset error (s)</td>
+<td>8.62</td>
+<td>9.80</td>
+</tr>
+</tbody>
+</table>
+<p>The linked controller lowers the green-wave offset error from 9.80 s
+to 8.62 s (12.0%), raises throughput from 503 to 516 vehicles, and
+records no measured spillback (0.00 versus 0.15), whereas its mean
+waiting time is slightly higher (34.82 s versus 32.92 s). We therefore
+read this demo as evidence of better progression and lower measured
+spillback in this single run, <strong>not</strong> as evidence of lower
+per-vehicle delay. The phase timelines in
+<code>results_pair/phase_timeline.png</code> show that both controllers
+converge to alternating greens; the linked variant aligns successive
+green starts more consistently with the 300 m / 13.89 m/s link travel
+time. These values come from the released artifact and are reproducible:
+rebuilding <code>results_pair/</code> from scratch and re-running the
+demo with the same seeds and weights regenerates a byte-identical
+<code>coordination.csv</code> (SHA-256
+<code>33CA552111B804AB5E98D3869E96C5374E77DEA62518DEFC06D95562A7DF81A5</code>).
+Because the demo uses one evaluation seed and an abbreviated learner, it
+is an existence demonstration rather than an independently replicated
+test.</p>
+<h1 id="discussion-and-limitations">7. Discussion and Limitations</h1>
+<p>The results are consistent with the three proposed mechanisms, but
+only under specific demand regimes and with unequal evidential strength,
+and they do not isolate a coordination mechanism. The neighbour slots
+inform an agent about the phase and queue of the downstream signal, and
+removing them produces the largest point-estimate ablation penalty under
+medium demand, although that comparison is not statistically significant
+at the 0.05 level
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.059</mn></mrow><annotation encoding="application/x-tex">p=0.059</annotation></semantics></math>).
+The spillback penalty makes the agent prefer phases whose outgoing lanes
+have storage space; it is the only ablation component whose removal
+reaches significance under medium demand
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.017</mn></mrow><annotation encoding="application/x-tex">p=0.017</annotation></semantics></math>),
+and in the two-signal demo the linked controller records zero measured
+spillback. Reward blending aligns green starts (12.0% lower offset
+error) but does not reduce mean waiting time in that demo, and the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>
+ablation is marginally better when all four scenarios are pooled. The
+mechanism claims should therefore be read as scenario-dependent: the
+composite design helps most at moderate and surge demand, not uniformly
+at low or high demand.</p>
+<p><strong>Inferential limitations.</strong> With three evaluation seeds
+per controller and scenario, the reported tests analyse variability
+across evaluation runs of essentially one trained policy (two training
+seeds exist only for the proposed controller and IDQN). This
+pseudoreplication overstates the effective sample size for comparing
+controllers. The eight pre-specified primary comparisons were
+Bonferroni-adjusted, and none remains significant at 0.05; the remaining
+comparisons are exploratory. Standardised effect sizes are large but
+unstable at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n=3</annotation></semantics></math>,
+and the confidence intervals are wide. We therefore describe the medium-
+and surge-demand results as <em>point-estimate advantages over actuated
+control that do not survive multiplicity correction</em>, and we do not
+claim statistical superiority over Webster, Max Pressure or IDQN. A
+training-seed-level re-analysis would require retraining and is listed
+as pending work below.</p>
+<p><strong>Stakeholder scope.</strong> The objective in Section 3.1 and
+every reported metric are motor-vehicle measures. Pedestrians, cyclists,
+transit riders, emergency vehicles and freight users are outside the
+scope. Phase and offset choices affect them through mechanisms we do not
+measure: longer or poorly timed pedestrian crossing phases change
+pedestrian delay and safety; bus priority and transit signal priority
+are absent from the reward, so transit travel time and reliability are
+not represented; emergency-vehicle pre-emption is not modelled; and
+freight is represented only as motor vehicles. Optimising an unstated
+vehicle-only objective while describing the result as network-wide
+benefit would be a normative choice; we state it explicitly here rather
+than imply a multi-modal benefit.</p>
+<p><strong>Sensing and communication.</strong> Table A maps observation
+fields to assumed sources. The neighbour fields may be supplied by
+short-range messages or by upstream detectors; in the main experiments
+we assume noiseless, zero-latency delivery at a 5 s cadence. No latency
+or packet-loss sensitivity study was run. A1 (no neighbour observations)
+is the local-only fallback and shows the largest medium-demand
+point-estimate penalty, but that comparison is not significant at the
+0.05 level, so the value of the neighbour message is not established as
+a causal source of the delay gains.</p>
+<p><strong>Emissions and throughput.</strong> Raw CO2 totals scale with
+throughput, so they are not an emission-efficiency measure. Under medium
+demand the proposed controller emits 304.93 kg at 986.67 vehicles, or
+about 0.309 kg/vehicle, versus 297.10 kg at 934.00 vehicles, or about
+0.318 kg/vehicle, for Webster. Per-vehicle-kilometre emissions cannot be
+reported because trip distances are not recorded in the released
+artifacts, and no significance test was applied to either emissions
+measure.</p>
+<p><strong>Demand-dependent hybrid policy.</strong> The reported numbers
+favour different controllers in different regimes (Max Pressure at low
+demand, the proposed controller at medium and surge, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>
+or IDQN at high demand). A demand-dependent hybrid controller that
+selects among them would therefore be a plausible alternative path, but
+it was not evaluated; we do not claim that such a hybrid would improve
+performance, and we offer it only as a direction for future work.</p>
+<p><strong>Protocol and reproducibility.</strong> The main results come
+from a 2x2 grid and a scaled training budget; the 3x3 and 1x5 networks
+were generated and smoke-tested but not used for the headline numbers.
+Demand was recalibrated because the original values left the network
+lightly loaded. Webster plans use nominal demand and therefore have an
+intentional disadvantage under the surge scenario. The implementation
+uses NumPy rather than PyTorch, although the algorithm is identical.
+Waiting time is computed from completed trips only; generated, arrived
+and unresolved vehicle counts were not retained in the released
+artifacts, and throughput differs by up to about 9% across controllers,
+so a censoring-robust sensitivity check could not be performed. The full
+protocol (five training seeds and ten evaluation seeds) was not run.
+Table D lists each deviation and its inferential consequence.</p>
+<h3 id="acknowledged-limitations-and-pending-work">Acknowledged
+Limitations and pending work</h3>
+<p>The following required items could not be resolved within the
+available data and are explicitly left pending rather than papered
+over:</p>
+<ul>
+<li><strong>Surge-aware fixed-time comparator (R5).</strong> No
+surge-aware Webster run exists. The 18.0% surge advantage over Webster
+is retained only as a qualified, non-significant comparison against a
+nominal-demand plan.</li>
+<li><strong>Two or more training seeds for every ablation
+(R10).</strong> Ablations use one training seed; their uncertainty is
+not replicated.</li>
+<li><strong>Completion/censoring counts and censoring-robust waiting
+time (R10).</strong> Generated, arrived and unresolved vehicle counts
+were not recorded; no sensitivity check was run.</li>
+<li><strong>Training-seed-level re-analysis (R2).</strong> Requires
+retraining under the full protocol; the present tests use evaluation
+seeds as units.</li>
+<li><strong>Integrity U-1 was resolved before this revision</strong>: a
+fresh, non-resumed execution of the main 2x2 pipeline completed with
+<code>ALL DONE</code> and exit code 0, regenerating
+<code>eval.csv</code>, <code>means.csv</code> and
+<code>welch_tests.csv</code> byte-identically to the published
+artifacts; three targeted component tests (composite penalty and
+λ-blending, Double-DQN target update, and all 36 Welch comparisons) also
+passed with exit code 0. The saved logs and comparison manifest are in
+<code>paper/pipeline/run_logs/</code>. Remaining limitations here
+concern experiments that were never run (listed above), not
+reproducibility of the reported numbers.</li>
+<li><strong>Latency/loss sensitivity for the neighbour message (S1) and
+per-vehicle-kilometre emissions (S2).</strong> Not run / not measurable
+from the released data.</li>
+</ul>
+<p><strong>AI and limitations disclosure.</strong> AI-assisted research
+and drafting tools were used to prepare this manuscript and the
+accompanying study materials; all research decisions, experimental
+design choices and final claims remain the authors’ responsibility. The
+limitations above are retained in full and are not softened by this
+revision.</p>
+<h1 id="conclusion-and-future-work">8. Conclusion and Future Work</h1>
+<p>We presented a neighbour-aware multi-agent Double DQN for coordinated
+traffic signal control, framed as a lightweight integration of
+established components with a particular composite local penalty. Each
+junction is an autonomous agent with a compact four-neighbour
+observation, a penalty combining queue, stops, fairness and spillback,
+and a shared learner that keeps the <strong>parameter count</strong>
+independent of network size (per-step inference and rollout computation
+still scale with the number of junctions). In this SUMO study the
+controller shows lower waiting-time point estimates than actuated
+control under medium demand (46.78 s versus 65.72 s; raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0079</mn></mrow><annotation encoding="application/x-tex">p=0.0079</annotation></semantics></math>,
+adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.063</mn></mrow><annotation encoding="application/x-tex">p=0.063</annotation></semantics></math>)
+and under surge demand (61.57 s versus 94.39 s; raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.024</mn></mrow><annotation encoding="application/x-tex">p=0.024</annotation></semantics></math>,
+adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.195</mn></mrow><annotation encoding="application/x-tex">p=0.195</annotation></semantics></math>),
+a 12.0% lower green-wave offset error in a two-signal demo, and
+medium-demand point-estimate ablation changes for neighbour
+observations, fairness and spillback, of which only the spillback
+comparison is statistically significant. It also has a lower point
+estimate than IDQN under medium demand (raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.025</mn></mrow><annotation encoding="application/x-tex">p=0.025</annotation></semantics></math>,
+adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.196</mn></mrow><annotation encoding="application/x-tex">p=0.196</annotation></semantics></math>);
+the surge comparison with IDQN is not significant
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.54</mn></mrow><annotation encoding="application/x-tex">p=0.54</annotation></semantics></math>),
+and we do not extend the medium-demand result to surge. The controller
+does not outperform all baselines at every demand level, the benefits of
+reward blending are scenario-dependent, and no headline comparison
+survives multiplicity correction.</p>
+<p>Future work will run the full protocol (3x3 grid, 3600 s episodes,
+300 episodes, five training seeds and ten evaluation seeds), retrain
+ablations with at least two seeds, record completion and censoring
+counts, add a surge-aware fixed-time comparator, study robustness to
+communication delays and detector failures, investigate whether the
+neighbour message can be learned rather than hard-coded, and evaluate a
+demand-dependent hybrid controller.</p>
+<h1 id="references">References</h1>
+<p><em>Generated from <code>references_v2.bib</code> (proposed sidecar;
+original <code>references.bib</code> unchanged). Two keys were added for
+R9: <code>wei2019presslight</code> and
+<code>li2020fairness</code>.</em></p>
+<hr />
+<h3 id="draft-metadata">Draft Metadata</h3>
+<table>
+<colgroup>
+<col style="width: 53%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Revision round</td>
+<td>1 (full re-emission, not a schema patch)</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>IMRaD §1–§8 retained; Tables A–F added</td>
+</tr>
+<tr>
+<td>Citations</td>
+<td>15 keys (13 original + 2 proposed)</td>
+</tr>
+<tr>
+<td>Citation format</td>
+<td>pandoc <code>@key</code>; no hidden slug/anchor bindings were
+supplied</td>
+</tr>
+<tr>
+<td>Verified numeric surfaces</td>
+<td>preserved exactly from <code>draft_filled.md</code> and the round-3
+integrity report</td>
+</tr>
+<tr>
+<td>Derived statistics</td>
+<td>Table C recomputed from reported per-seed means/SDs; explicitly
+labelled</td>
+</tr>
+<tr>
+<td>Word count</td>
+<td>~7,095 words (base draft 3,912). The increase is required by
+R6/R7/R10/S1/S3/S5 and the Acknowledged Limitations section: six new
+tables, inlined protocol detail and disclosure text. No word ceiling was
+supplied in this dispatch.</td>
+</tr>
+<tr>
+<td>Outstanding items</td>
+<td>R2, R5, R10 partially addressed; S1, S2 partially addressed; see
+<code>revision_log.md</code></td>
+</tr>
+</tbody>
+</table>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-lopez2018microscopic" class="csl-entry" role="listitem">
+Alvarez Lopez, Pablo, Michael Behrisch, Laura Bieker-Walz, et al. 2018.
+<span>“Microscopic Traffic Simulation Using SUMO.”</span>
+<em>Proceedings of the 21st International Conference on Intelligent
+Transportation Systems (ITSC)</em>, 2575–82.
+</div>
+<div id="ref-chen2020thousand" class="csl-entry" role="listitem">
+Chen, Chacha, Hua Wei, Nan Xu, et al. 2020. <span>“Toward a Thousand
+Lights: Decentralized Deep Reinforcement Learning for Large-Scale
+Traffic Signal Control.”</span> <em>Proceedings of the Thirty-Fourth
+AAAI Conference on Artificial Intelligence (AAAI-20)</em>.
+</div>
+<div id="ref-deeprlrepo" class="csl-entry" role="listitem">
+<span class="nocase">Chu, Tianshu et al.</span> 2019. <em><span class="nocase">deeprl_signal_control</span>: Multi-Agent Deep
+Reinforcement Learning for Large-Scale Traffic Signal Control (Source
+Code)</em>. <a href="https://github.com/cts198859/deeprl_signal_control" class="uri">Https://github.com/cts198859/deeprl_signal_control</a>.
+</div>
+<div id="ref-chu2020multi" class="csl-entry" role="listitem">
+Chu, Tianshu, Jie Wang, Lara Codecà, and Zhaojian Li. 2020.
+<span>“Multi-Agent Deep Reinforcement Learning for Large-Scale Traffic
+Signal Control.”</span> <em>IEEE Transactions on Intelligent
+Transportation Systems</em> 21 (3): 1086–95.
+</div>
+<div id="ref-eltantawy2013" class="csl-entry" role="listitem">
+El-Tantawy, Samah, Babak Abdulhai, and Hossam Abdelgawad. 2013.
+<span>“Multiagent Reinforcement Learning for Integrated Network of
+Adaptive Traffic Signal Controllers (<span>MARLIN-ATSC</span>):
+Methodology and Large-Scale Application on Downtown Toronto.”</span>
+<em>IEEE Transactions on Intelligent Transportation Systems</em> 14 (3):
+1140–50.
+</div>
+<div id="ref-kolat2023cooperative" class="csl-entry" role="listitem">
+Kolat, Máté, Bálint Kővári, Tamás Bécsi, and Szilárd Aradi. 2023.
+<span>“Multi-Agent Reinforcement Learning for Traffic Signal Control: A
+Cooperative Approach.”</span> <em>Sustainability</em> 15 (4): 3479.
+</div>
+<div id="ref-li2020fairness" class="csl-entry" role="listitem">
+Li, Chenghao, Xiaoteng Ma, Li Xia, Qianchuan Zhao, and Jun Yang. 2020.
+<span>“Fairness Control of Traffic Light via Deep Reinforcement
+Learning.”</span> <em>2020 IEEE 16th International Conference on
+Automation Science and Engineering (CASE)</em>, 652–58. <a href="https://doi.org/10.1109/CASE48305.2020.9216899">https://doi.org/10.1109/CASE48305.2020.9216899</a>.
+</div>
+<div id="ref-mnih2015" class="csl-entry" role="listitem">
+<span class="nocase">Mnih, Volodymyr, Koray Kavukcuoglu, David Silver,
+et al.</span> 2015. <span>“Human-Level Control Through Deep
+Reinforcement Learning.”</span> <em>Nature</em> 518 (7540): 529–33.
+</div>
+<div id="ref-tan1993" class="csl-entry" role="listitem">
+Tan, Ming. 1993. <span>“Multi-Agent Reinforcement Learning: Independent
+Vs. Cooperative Agents.”</span> <em>Proceedings of the Tenth
+International Conference on Machine Learning</em>, 330–37.
+</div>
+<div id="ref-vanhasselt2016" class="csl-entry" role="listitem">
+Van Hasselt, Hado, Arthur Guez, and David Silver. 2016. <span>“Deep
+Reinforcement Learning with Double <span>Q</span>-Learning.”</span>
+<em>Proceedings of the Thirtieth AAAI Conference on Artificial
+Intelligence</em>, 2094–100.
+</div>
+<div id="ref-varaiya2013" class="csl-entry" role="listitem">
+Varaiya, Pravin. 2013. <span>“Max Pressure Control of a Network of
+Signalized Intersections.”</span> <em>Transportation Research Part C:
+Emerging Technologies</em> 36: 177–95.
+</div>
+<div id="ref-webster1958" class="csl-entry" role="listitem">
+Webster, F. V. 1958. <em>Traffic Signal Settings</em>. Technical Paper
+No. 39. Road Research Laboratory, Department of Scientific; Industrial
+Research.
+</div>
+<div id="ref-wei2019presslight" class="csl-entry" role="listitem">
+Wei, Hua, Chacha Chen, Guanjie Zheng, et al. 2019.
+<span>“<span>PressLight</span>: Learning Max Pressure Control to
+Coordinate Traffic Signals in Arterial Network.”</span> <em>Proceedings
+of the 25th ACM SIGKDD International Conference on Knowledge Discovery
+and Data Mining (KDD ’19)</em>, 1290–98. <a href="https://doi.org/10.1145/3292500.3330949">https://doi.org/10.1145/3292500.3330949</a>.
+</div>
+<div id="ref-wiering2000" class="csl-entry" role="listitem">
+Wiering, Marco. 2000. <span>“Multi-Agent Reinforcement Learning for
+Traffic Light Control.”</span> <em>Proceedings of the 17th International
+Conference on Machine Learning (ICML)</em>, 1151–58.
+</div>
+<div id="ref-zhang2022expression" class="csl-entry" role="listitem">
+Zhang, Liang, Qiang Wu, Jun Shen, Linyuan Lü, Bo Du, and Jianqing Wu.
+2022. <span>“Expression Might Be Enough: Representing Pressure and
+Demand for Reinforcement Learning Based Traffic Signal Control.”</span>
+<em>Proceedings of the 39th International Conference on Machine
+Learning, PMLR 162</em>, 26645–54.
+</div>
+</div>
+</body>
+</html>
