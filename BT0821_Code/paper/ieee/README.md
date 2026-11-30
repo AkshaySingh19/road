@@ -37,6 +37,18 @@ with the requested Times New Roman 16/14/12 size rule (single column). A two-col
 - `paper_ieee.pdf` — submission PDF (19 pages, exported from Word)
 - `build_ieee.py` — reproducible build script
 
+## Round-2 revision (v3)
+
+After the Round-1 reviewer panel returned **Major Revision**, a revised manuscript was produced in `revised/`:
+
+- `paper_v3_source.md` — revised source with all claim-calibration, inference, comparator, sensing and stakeholder repairs
+- `paper_v3.bib` — 17 entries (two verified additions: CoLight, fairness-aware MARL)
+- `paper_v3_ieee.md` / `paper_v3.docx` / `paper_v3.pdf` — IEEE-styled revision (21 pages)
+- `response_to_reviewers.md` — point-by-point response; items needing new simulation runs are marked pending
+- `reanalyze.py` — recomputes the 16-comparison family, Welch df, leave-one-seed-out p-values, ddof=1 CIs and Hedges' g from the released CSVs
+
+The review package is in `review/`: five reports, `editorial_decision.md` and `author_letter.md`.
+
 ## Rebuild
 
 ```powershell
