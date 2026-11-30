@@ -1,7 +1,7 @@
 {
   "run_id": "ars-bt0821-20261130",
   "topic": "Neighbour-aware multi-agent Double DQN with a composite reward for coordinated traffic signal control",
-  "current_stage": "2.5",
+  "current_stage": "4",
   "pipeline_state": "in_progress",
   "consecutive_continue_count": 0,
   "stages": {
@@ -9,14 +9,14 @@
     "2_write": "completed",
     "2_5_integrity": "in_progress",
     "3_review": "completed_major_revision",
-    "4_revise": "partial",
+    "4_revise": "completed — 16 addressed, 5 partially addressed, 0 declined; 6 unresolved data-dependent sub-requirements; U-1 resolved upstream",
     "3_prime_rereview": "pending",
     "4_prime_rerevise": "pending",
     "4_5_final_integrity": "pending",
     "5_finalize": "pending",
     "6_process_summary": "pending"
   },
-  "revision_loops": 0,
+  "revision_loops": 1,
   "integrity_verification": {
     "pre_review": "round 3 PASS WITH NOTES (binary PASS; 0 serious/medium); checkpoint BLOCKED on U-1 (Mode 1 INSUFFICIENT EVIDENCE)"
     "final": "pending"
@@ -36,10 +36,24 @@
     {
       "stage": "2.5",
       "type": "MANDATORY",
-      "status": "open",
+      "status": "closed",
+      "closed_by_user_words": "go for the 1",
+      "resolution": "U-1 acknowledged as resolved; proceed to Stage 4 REVISE (full mode)",
       "reason": "Round 3 binary PASS; U-1 evidence supplied (fresh main rerun, targeted component tests, byte-identical eval/means/Welch tables); awaiting explicit user acknowledgement to close checkpoint",
       "report": "paper/pipeline/integrity_stage2_5_round3.md",
       "u1_evidence": "paper/pipeline/run_logs/manifest.md"
+    },
+    {
+      "stage": "4",
+      "type": "FULL",
+      "status": "open",
+      "reason": "Stage 4 revision complete; awaiting confirmation before Stage 3' re-review",
+      "deliverables": [
+        "paper/revised/draft_v2.md",
+        "paper/revised/draft_v2.pdf",
+        "paper/revised/response_to_reviewers.md",
+        "paper/revised/revision_log.md"
+      ]
     }
   ]
 }
