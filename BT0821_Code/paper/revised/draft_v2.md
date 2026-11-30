@@ -172,8 +172,8 @@ Table B reports the settings used by every learned controller. All settings are 
 | Learning starts after | 1,000 transitions (500 scaled; 100 demo) | all learned controllers |
 | Gradient steps per env step | 2 in scaled run | all learned controllers |
 | Observation | 47-dim with neighbour slots | proposed, ablations A2--A5 |
-| Observation (local only) | 16-dim, no neighbour slots or downstream occupancy | IDQN, ablation A1 |
-| Penalty | composite (Eq. 4) | proposed, ablations A1--A3, A5 |
+| Observation (local only) | 19-dim, no neighbour slots or downstream occupancy | IDQN, ablation A1 |
+| Penalty | composite (queue, stops, fairness, spillback) | proposed, ablations A1--A3, A5 |
 | Penalty | queue only, $-\bar{x}_i$ | IDQN |
 | Blending $\lambda$ | 0.3 (0 for A4) | proposed, ablations except A4 |
 
@@ -217,7 +217,7 @@ After a 90 s warm-up (300 s in the full protocol), we record per-vehicle waiting
 | Surge | Max Pressure | 9.56 | [-14.91, 34.04] | 1.32 | 0.3124 | 1.000 |
 | Surge | IDQN | 6.05 | [-15.00, 27.10] | 0.67 | 0.5430 | 1.000 |
 
-Reductions are comparator minus proposed, so positive values favour the proposed controller. Effect sizes and intervals are derived statistics computed from the per-seed means and standard deviations in `results/summary.md`; they are unstable at $n=3$ (the large $d$ values reflect the very small within-group SD of 1.09 s for the medium proposed group) and must not be read as population effect estimates. **Under the pre-specified Bonferroni family, none of the eight primary comparisons remains significant at the 0.05 level.** The secondary metrics are not tested for significance.
+Reductions are comparator minus proposed, so positive values favour the proposed controller. Effect sizes and intervals are derived statistics computed from the per-seed means and standard deviations in `results/summary.md`; those summary SDs use the population convention (ddof = 0), whereas the Welch $p$-values are computed from the same seeds with the sample convention (ddof = 1), so the intervals are slightly narrower than a sample-SD recomputation (for example, medium versus actuated: $[12.00, 25.87]$ versus $[10.42, 27.44]$). They are unstable at $n=3$ (the large $d$ values reflect the very small within-group SD of 1.09 s for the medium proposed group) and must not be read as population effect estimates. **Under the pre-specified Bonferroni family, none of the eight primary comparisons remains significant at the 0.05 level.** The secondary metrics are not tested for significance.
 
 ## 5.4 Protocols
 

@@ -592,9 +592,10 @@ Gradient steps per env step & 2 in scaled run & all learned
 controllers \\
 Observation & 47-dim with neighbour slots & proposed, ablations
 A2--A5 \\
-Observation (local only) & 16-dim, no neighbour slots or downstream
+Observation (local only) & 19-dim, no neighbour slots or downstream
 occupancy & IDQN, ablation A1 \\
-Penalty & composite (Eq. 4) & proposed, ablations A1--A3, A5 \\
+Penalty & composite (queue, stops, fairness, spillback) & proposed,
+ablations A1--A3, A5 \\
 Penalty & queue only, \(-\bar{x}_i\) & IDQN \\
 Blending \(\lambda\) & 0.3 (0 for A4) & proposed, ablations except A4 \\
 \end{longtable}
@@ -739,12 +740,17 @@ Surge & IDQN & 6.05 & {[}-15.00, 27.10{]} & 0.67 & 0.5430 & 1.000 \\
 Reductions are comparator minus proposed, so positive values favour the
 proposed controller. Effect sizes and intervals are derived statistics
 computed from the per-seed means and standard deviations in
-\texttt{results/summary.md}; they are unstable at \(n=3\) (the large
-\(d\) values reflect the very small within-group SD of 1.09 s for the
-medium proposed group) and must not be read as population effect
-estimates. \textbf{Under the pre-specified Bonferroni family, none of
-the eight primary comparisons remains significant at the 0.05 level.}
-The secondary metrics are not tested for significance.
+\texttt{results/summary.md}; those summary SDs use the population
+convention (ddof = 0), whereas the Welch \(p\)-values are computed from
+the same seeds with the sample convention (ddof = 1), so the intervals
+are slightly narrower than a sample-SD recomputation (for example,
+medium versus actuated: \([12.00, 25.87]\) versus \([10.42, 27.44]\)).
+They are unstable at \(n=3\) (the large \(d\) values reflect the very
+small within-group SD of 1.09 s for the medium proposed group) and must
+not be read as population effect estimates. \textbf{Under the
+pre-specified Bonferroni family, none of the eight primary comparisons
+remains significant at the 0.05 level.} The secondary metrics are not
+tested for significance.
 
 \subsection{5.4 Protocols}\label{protocols}
 
