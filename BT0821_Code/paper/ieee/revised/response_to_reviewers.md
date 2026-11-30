@@ -105,3 +105,16 @@ Status key: **Addressed** = fully implemented in v3; **Partially addressed** = c
 ## Outstanding work explicitly retained in v3
 
 The following could not be completed without new simulation runs and are stated as pending in §7 and §8 rather than silently claimed: two or more training seeds for every ablation and the full five-seed protocol; completion/censoring counts and a censoring-robust waiting-time check; latency, packet-loss and detector-failure sweeps; a matched IDQN comparator; a queue-count max-pressure implementation; a reward-weight sensitivity sweep; per-vehicle-kilometre emissions; and a demand-dependent hybrid controller.
+
+---
+
+## Addendum — v4 fixes after Stage 3′ re-review
+
+The verification review found four residuals. All four have been patched into `paper_v4_source.md` and the regenerated `paper_v4.docx` / `paper_v4.pdf`:
+
+- **R1**: the 18.0% surge-vs-Webster headline in the abstract and §6.1 now carries both raw ($p=0.2862$) and adjusted ($p=1.000$) p-values.
+- **R6**: §6.2 now states that the Max Pressure comparator is the occupancy-difference proxy of §2.1 and that the ablations are internal to the proposed controller and unaffected by that proxy.
+- **S4**: §5.3 now states that corridor travel time is `nan` in the released rows, is not reported, and supports no claim.
+- **Regression (new issue)**: Table C now contains all four high-demand rows, including high demand versus actuated control with adjusted $p=0.0126$; §5.3, §6.1 and §7 now point to those rows, and the eight-comparison column is marked with an em dash for rows outside that family.
+
+No new simulation results were invented; the added high-demand values were recomputed from `results/eval.csv` and `results/tables/welch_tests.csv` with `reanalyze.py`. The remaining unresolved items still require new experiments and are unchanged in v4.

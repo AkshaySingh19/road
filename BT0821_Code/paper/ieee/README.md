@@ -47,6 +47,8 @@ After the Round-1 reviewer panel returned **Major Revision**, a revised manuscri
 - `response_to_reviewers.md` — point-by-point response; items needing new simulation runs are marked pending
 - `reanalyze.py` — recomputes the 16-comparison family, Welch df, leave-one-seed-out p-values, ddof=1 CIs and Hedges' g from the released CSVs
 
+A Stage 3′ re-review verified 8/10 must-fix items as fully addressed and found four residuals; these were patched into `paper_v4_source.md` and delivered as `paper_v4.docx` / `paper_v4.pdf` (22 pages). The verification package is in `review/re_review/`.
+
 The review package is in `review/`: five reports, `editorial_decision.md` and `author_letter.md`.
 
 ## Rebuild
