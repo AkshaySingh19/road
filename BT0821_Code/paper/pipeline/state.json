@@ -14,12 +14,17 @@
     "4_prime_rerevise": "pending",
     "4_5_final_integrity": "PASS — GO (4/4 checks pass, 0 blocking modes, 0 issues; advisories only)",
     "5_finalize": "completed — MD, BIB, TEX, HTML, PDF, DOCX in paper/final/",
-    "6_process_summary": "skipped — user chose option 1 (accept deliverables, skip Stage 6)"
+    "6_process_summary": "skipped — user chose option 1 (accept deliverables, skip Stage 6)",
+    "3_review_ieee": "completed — full five-seat panel on the IEEE-formatted paper; Major Revision; 2 Devil's Advocate CRITICALs validated",
+    "4_revise_ieee": "completed — v3 revision applied all 10 must-fix items at the text level plus computable re-analyses; v4 patched the four re-review residuals",
+    "3_prime_ieee": "completed — Major Revision (manual derivation under closed B1-B6 rules; checker unavailable); 8/10 must-fix fully addressed, 4 residuals",
+    "4_5_ieee": "PASS — GO (4/4 checks pass; paper/ieee/revised/integrity_final_v4.md)",
+    "5_finalize_ieee": "completed — paper_v4.docx/pdf/md + FINAL_DELIVERABLES_v4.md in paper/ieee/revised/"
   },
-  "revision_loops": 1,
+  "revision_loops": 2,
   "integrity_verification": {
     "pre_review": "round 3 PASS WITH NOTES (binary PASS; 0 serious/medium); checkpoint BLOCKED on U-1 (Mode 1 INSUFFICIENT EVIDENCE)",
-    "final": "PASS — GO (4/4 checks pass, 0 blocking modes, 0 issues; see 4_5_final_integrity)"
+    "final": "PASS — GO (4/4 checks pass, 0 blocking modes, 0 issues; see 4_5_final_integrity); IEEE v4 re-verified 4/4 PASS in integrity_final_v4.md"
   },
   "materials": {
     "research_report": "paper/deep_research_report.md",
@@ -28,7 +33,10 @@
     "review_reports_dir": "paper/review/",
     "editorial_package": "paper/review/phase2_editorial_package.md",
     "author_letter": "paper/review/author_letter.md",
-    "revision_response": "paper/review/revision_response.md"
+    "revision_response": "paper/review/revision_response.md",
+    "ieee_final": "paper/ieee/revised/paper_v4.pdf",
+    "ieee_response": "paper/ieee/revised/response_to_reviewers.md",
+    "ieee_integrity": "paper/ieee/revised/integrity_final_v4.md"
   },
   "experiment_intake": "experiments_declared",
   "experiment_artifacts": ["results/", "results_pair/"],
@@ -81,6 +89,32 @@
       "closed_by_user_words": "1",
       "reason": "User accepted the final paper package and chose to skip Stage 6 (option 1); pipeline complete",
       "deliverables": ["paper/final/paper.md", "paper/final/paper.bib", "paper/final/paper.tex", "paper/final/paper.html", "paper/final/paper.pdf", "paper/final/paper.docx", "paper/final/FINAL_DELIVERABLES.md"]
+    },
+    {
+      "stage": "3_prime_ieee",
+      "type": "MANDATORY",
+      "status": "closed",
+      "closed_by_user_words": "accept",
+      "reason": "Round-1 IEEE review (Major Revision) accepted; verification review committed pre-criteria, blind evidence verdicts and Phase 2B claim matching",
+      "decision": "Major Revision — 8/10 must-fix fully addressed; R1/R6 partial; S4 not addressed; one regression (16-family claim unsupported by Table C)",
+      "report": "paper/ieee/review/re_review/verification_review.md",
+      "resolution": "Four residuals patched into v4; remaining data-dependent items disclosed as pending"
+    },
+    {
+      "stage": "4_5_ieee",
+      "type": "MANDATORY",
+      "status": "closed",
+      "closed_by_user_words": "do",
+      "reason": "Final integrity on v4 returned PASS with 4/4 checks and zero blocking modes; Stage 5 finalize authorized",
+      "report": "paper/ieee/revised/integrity_final_v4.md"
+    },
+    {
+      "stage": "5_ieee",
+      "type": "FULL",
+      "status": "closed",
+      "closed_by_user_words": "do",
+      "reason": "IEEE v4 package finalized with hash manifest; pipeline complete",
+      "deliverables": ["paper/ieee/revised/paper_v4_source.md", "paper/ieee/revised/paper_v4_ieee.md", "paper/ieee/revised/paper_v4.docx", "paper/ieee/revised/paper_v4.pdf", "paper/ieee/revised/FINAL_DELIVERABLES_v4.md"]
     }
   ]
 }
