@@ -4,6 +4,25 @@ Working implementation of the capstone report *"Neighbour-aware multi-agent Doub
 for coordinated traffic signal control"*. Every intersection is an agent that picks its next green (north-south or
 east-west) every 5 s, receives a message from its adjacent signals, and is trained with one shared Double DQN.
 
+## Project demo (one command)
+```bash
+python demo.py                           # full showcase: environment, live tests, live SUMO run, results, artifacts
+demo                                     # same, via the installed shortcut (works from any folder)
+powershell -ExecutionPolicy Bypass -File demo.ps1     # same, via PowerShell launcher
+python demo.py --quick                   # skip the live SUMO simulation (~2 s)
+python demo.py --duration 300            # longer live simulation
+```
+Shortcut commands installed on PATH (all work from any folder, and forward arguments):
+`demo`, `test_basic`, `test_components`, `experiments` (alias `run_experiments`),
+`analyze`, `coord` (alias `coordination_demo`), `visual` (alias `visual_demo`).
+The demo is self-contained: it runs the real self-checks, drives a trained Double DQN agent through a live
+headless 2x2 SUMO simulation, and prints the experimental results and generated artifacts. Add `--no-color`
+for plain text (useful when redirecting output to a file).
+
+## Documentation
+- [README_QUICKSTART.md](README_QUICKSTART.md) — how to run everything (commands, order, troubleshooting).
+- [Understanding the project.md](Understanding%20the%20project.md) — file-by-file explanation of what the code does and what to say about each part.
+
 ## Install and quick start
 ```bash
 pip install -r requirements.txt          # SUMO is installed from PyPI (eclipse-sumo), no separate install needed
